@@ -3,7 +3,7 @@
   "change_policy": {
     "statement": "Prices and output schemas recorded here change only under a new signed manifest version, published before or with the change taking effect; changes are also announced in the fleet's public change record as they land. A served route whose price or schema fingerprint disagrees with the latest signed manifest is a defect — report it to patrol@verdictrow.com."
   },
-  "issued_at": "2026-12-06T04:48:19Z",
+  "issued_at": "2026-12-06T07:51:03Z",
   "manifest": "verdict-row-stability/v1",
   "pay_to": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
   "routes": [
@@ -53,14 +53,59 @@
       "schema_fingerprint": "sha256:83810a10db256130dac519c4b85db3bf3878b05c2b9d2fda42e3e7cb9a453760"
     },
     {
+      "accepts": [
+        {
+          "amount": "50000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "maxTimeoutSeconds": 300,
+          "network": "eip155:8453",
+          "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+          "scheme": "exact"
+        }
+      ],
+      "method": "POST",
+      "resource": "https://lock-smith-production.up.railway.app/v1/re-audit",
+      "schema_fingerprint": "sha256:351a87cbf5df886abbe96de5d96721a333f51506af8f378a780ef7b5aecef2fe"
+    },
+    {
+      "accepts": [
+        {
+          "amount": "30000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "maxTimeoutSeconds": 300,
+          "network": "eip155:8453",
+          "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+          "scheme": "exact"
+        }
+      ],
+      "method": "POST",
+      "resource": "https://lock-smith-production.up.railway.app/v1/contract-watch",
+      "schema_fingerprint": "sha256:55fdcb2c3d0e6bccdd5886b85974c2ff88c7308dcf095727dd9e9c767915ce26"
+    },
+    {
+      "accepts": [
+        {
+          "amount": "30000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "maxTimeoutSeconds": 300,
+          "network": "eip155:8453",
+          "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+          "scheme": "exact"
+        }
+      ],
+      "method": "POST",
+      "resource": "https://lock-smith-production.up.railway.app/v1/approval-watch",
+      "schema_fingerprint": "sha256:d2fb6703d9ebe98f8b3cfe2bc5aed58c79509007eb66a126d439a65aa53b7abd"
+    },
+    {
       "accepts": null,
       "method": "GET",
       "resource": "https://lock-smith-production.up.railway.app/quote",
       "schema_fingerprint": "sha256:06334c74179fe04003e14ffd129c8518b8c3380bfea5e3d1308f4f4888c8f6e2"
     }
   ],
-  "signature": "0xd026f379a353b673c4431647bb950e417084e25e556fa13327c519f73b9ae09120b15f225d7786f6be8a7139ef810224eda82584d20db95df906d63de8f898231c",
+  "signature": "0x73848a10267ab898f17a79e67db19dd6cd90e30f8eef3b59d428024fe4be741d470adff5b93bf7328b7447f46f208d1945e6c1b8267a1bb99b20a1fffe9bb8db1b",
   "signer": "0xa4f183a6799F0310FcCC545B07F2DcC960223de2",
   "stall": "lock-smith",
-  "version": "2026-12-06.1"
+  "version": "2026-12-06.2"
 }
