@@ -71,6 +71,7 @@ from .discovery import (
     audit_extension,
     contract_extension,
     contract_watch_extension,
+    fleet_pass_extension,
     llms_txt,
     reaudit_extension,
     skill_md,
@@ -207,7 +208,12 @@ def _route_config(price: str, description: str, extension: dict) -> RouteConfig:
         mime_type="application/json",
         service_name=settings.service_name,  # ≤32 chars, forwarded to Bazaar
         tags=_TAGS,
-        extensions={"bazaar": extension},
+        extensions={
+            "bazaar": extension,
+            "fleet-pass": fleet_pass_extension(
+                int(round(float(price.lstrip("$")) * 1_000_000)), price
+            ),
+        },
     )
 
 

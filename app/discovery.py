@@ -782,6 +782,56 @@ def contract_extension() -> dict:
     )
 
 
+# a2a-x402 v0.1 extension declaration (spec §2/§3: canonical URI,
+# description, required) — declared in capabilities.extensions of the
+# app-served agent card, mirroring route-verdict's card exactly
+# (Next-20 item 16: the generated a2a-agent-card.json already carried
+# it fleet-wide; the app-served agent-card.json did not).
+A2A_X402_EXTENSION = {
+    "uri": "https://github.com/google-a2a/a2a-x402/v0.1",
+    "description": "Supports payments using the x402 protocol for on-chain settlement.",
+    "required": True,
+}
+
+
+def fleet_pass_extension(price_units: int, price_display: str) -> dict:
+    """Fleet Pass value line for the 402 challenge (Next-20 item 13).
+
+    Fleet Pass is a prepaid USDC balance sold by StallRow
+    (POST /v1/fleet-pass $5 / /v1/fleet-pass-20 $20, 90-day expiry)
+    that spends at list price on every per-call route across all
+    five fleet stalls, debited per call from the pass balance when
+    the buyer presents the pass id in the x-fleet-pass header. The
+    line lives in its own challenge extension (the x402 v2
+    extensions map is the protocol's extensibility point) rather
+    than in resource.description, which CDP caps at 500 chars.
+    """
+    calls_5 = 5_000_000 // price_units if price_units else 0
+    calls_20 = 20_000_000 // price_units if price_units else 0
+    line = (
+        "Fleet Pass: this call is free with a Fleet Pass \u2014 $5 of "
+        "prepaid credit (StallRow POST /v1/fleet-pass, 90-day expiry) "
+        "spends at list price on every per-call route across all five "
+        f"fleet stalls; at this route's {price_display} list price a "
+        f"$5 pass covers {calls_5} calls and a $20 pass covers "
+        f"{calls_20}. Present the pass id in the x-fleet-pass header "
+        "instead of paying per call."
+    )
+    return {
+        "info": {
+            "description": line,
+            "product": "Fleet Pass",
+            "buy": "POST https://stall-row-production.up.railway.app/v1/fleet-pass",
+            "pass_price_usd": "5.00",
+            "pass_credit_usd": "5.00",
+            "working_pass_price_usd": "20.00",
+            "expiry_days": 90,
+            "debit": "list price per call, from pass balance",
+            "header": "x-fleet-pass",
+        }
+    }
+
+
 def bazaar_extension(input_schema: dict, output_schema: dict,
                      input_example: dict, output_example: dict) -> dict:
     """The x402 Bazaar discovery extension for the audit route, in the
@@ -1194,6 +1244,7 @@ def agent_card(settings: Settings, base_url: str) -> dict:
             "streaming": False,
             "pushNotifications": False,
             "stateTransitionHistory": False,
+            "extensions": [dict(A2A_X402_EXTENSION)],
         },
         "defaultInputModes": ["application/json"],
         "defaultOutputModes": ["application/json"],
