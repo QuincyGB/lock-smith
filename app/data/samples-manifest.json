@@ -6,6 +6,22 @@
   "note": "Free sample responses, one per priced route. source=recorded: a real recorded response from the fleet's recorded state. source=schema-example: shape example from the route's documented output example \u2014 not a recorded result. Every sample body carries sample=true + live=false in-band.",
   "samples": [
     {
+      "route": "/v1/approval-check",
+      "slug": "approval-check",
+      "source": "schema-example",
+      "target": "POST /v1/approval-check on this stall (fleet's own service as subject)",
+      "recorded_at": null,
+      "pulled_from": "app/discovery.py output example for this route (schema-validated)"
+    },
+    {
+      "route": "/v1/approval-watch",
+      "slug": "approval-watch",
+      "source": "schema-example",
+      "target": "POST /v1/approval-watch on this stall (fleet's own service as subject)",
+      "recorded_at": null,
+      "pulled_from": "app/discovery.py output example for this route (schema-validated)"
+    },
+    {
       "route": "/v1/audit",
       "slug": "audit",
       "source": "schema-example",
@@ -14,18 +30,18 @@
       "pulled_from": "app/discovery.py output example for this route (schema-validated)"
     },
     {
-      "route": "/v1/approval-check",
-      "slug": "approval-check",
+      "route": "/v1/contract-check",
+      "slug": "contract-check",
       "source": "schema-example",
-      "target": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+      "target": "POST /v1/contract-check on this stall (fleet's own service as subject)",
       "recorded_at": null,
       "pulled_from": "app/discovery.py output example for this route (schema-validated)"
     },
     {
-      "route": "/v1/contract-check",
-      "slug": "contract-check",
+      "route": "/v1/contract-watch",
+      "slug": "contract-watch",
       "source": "schema-example",
-      "target": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "target": "POST /v1/contract-watch on this stall (fleet's own service as subject)",
       "recorded_at": null,
       "pulled_from": "app/discovery.py output example for this route (schema-validated)"
     },
@@ -34,22 +50,6 @@
       "slug": "re-audit",
       "source": "schema-example",
       "target": "https://token-verdict-production.up.railway.app/v1/verdict",
-      "recorded_at": null,
-      "pulled_from": "app/discovery.py output example for this route (schema-validated)"
-    },
-    {
-      "route": "/v1/contract-watch",
-      "slug": "contract-watch",
-      "source": "schema-example",
-      "target": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-      "recorded_at": null,
-      "pulled_from": "app/discovery.py output example for this route (schema-validated)"
-    },
-    {
-      "route": "/v1/approval-watch",
-      "slug": "approval-watch",
-      "source": "schema-example",
-      "target": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
       "recorded_at": null,
       "pulled_from": "app/discovery.py output example for this route (schema-validated)"
     }

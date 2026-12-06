@@ -48,7 +48,7 @@
   "service": "lock-smith",
   "source": "schema-example",
   "summary": "Scanned ERC-20 Approval events for this wallet over blocks 39000001-39050000 (50000 blocks, Base) and read the current allowance for each (token, spender) pair found: 0 live approval(s), 0 flagged. Coverage limit: approvals granted before this window with no in-window Approval event are not enumerated.",
-  "target": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+  "target": "POST /v1/approval-check on this stall (fleet's own service as subject)",
   "verdict": "NO_LIVE_APPROVALS_FOUND",
   "wallet": "0x097f9685d1e0752bf8b02d61e5ce9be7ea0fba7f"
 }

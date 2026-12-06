@@ -47,6 +47,6 @@
   "service": "lock-smith",
   "source": "schema-example",
   "status": "baseline_established",
-  "target": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "target": "POST /v1/contract-watch on this stall (fleet's own service as subject)",
   "watch_version": "1.0"
 }
