@@ -1,0 +1,52 @@
+{
+  "baseline_at": "2026-12-05T00:00:00Z",
+  "contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "current": {
+    "is_contract": true,
+    "risk_level": "medium",
+    "signals": {
+      "ownership": {
+        "admin": null,
+        "has_privileged_role": false,
+        "owner": null
+      },
+      "proxy": {
+        "admin": null,
+        "beacon": null,
+        "detected": true,
+        "explorer_proxy_type": "eip1967",
+        "implementation": null
+      },
+      "source": {
+        "explorer": "blockscout",
+        "name": "USD Coin",
+        "verified": true
+      }
+    },
+    "verdict": "FINDINGS"
+  },
+  "delta": null,
+  "evidence": {
+    "input_hash": "a55909c3069b0bd90f0021ba9d4c07752efbd1074e7c40da119082c80bf78421",
+    "settlement_tx": null,
+    "timestamp": "2026-12-05T00:00:00Z"
+  },
+  "live": false,
+  "network": "eip155:8453",
+  "next_check": {
+    "name": "contract-check",
+    "path": "/v1/contract-check",
+    "price_usd": 0.1
+  },
+  "note": "First watch call for this contract: the current proxy / ownership / source signals were stored as the baseline. Buy again later to receive the upgrade / owner-change delta against it.",
+  "ok": true,
+  "recorded_at": null,
+  "route": "/v1/contract-watch",
+  "sample": true,
+  "sample_note": "Shape example built from this route's documented output example (validated against its outputSchema) with real fleet subjects \u2014 not a recorded result. Buy the route for live data.",
+  "service": "lock-smith",
+  "source": "schema-example",
+  "status": "baseline_established",
+  "target": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "watch_version": "1.0"
+}

@@ -47,6 +47,14 @@ from . import nudge as nudge_svc
 from .audit import AuditUnavailable, run_audit
 from .chain import ChainUnavailable
 from .config import load_settings
+from .deltawatch import (
+    BaselineStore,
+    audit_snapshot,
+    resolve_watch_path,
+    run_approval_watch,
+    run_contract_watch,
+    run_reaudit,
+)
 from .duediligence import clients_for, run_approval_check, run_contract_check
 from .evidence import (
     COUNTERPARTY_REPORT_PRICE_USD,
@@ -59,9 +67,12 @@ from .discovery import (
     OWNERSHIP_PROOFS,
     agent_card,
     approval_extension,
+    approval_watch_extension,
     audit_extension,
     contract_extension,
+    contract_watch_extension,
     llms_txt,
+    reaudit_extension,
     skill_md,
     x402_manifest,
 )
@@ -79,6 +90,13 @@ settings = load_settings()  # raises if payout wallet is a placeholder
 # in a small sqlite file; path resolution is LOCKSMITH_NUDGE_PATH,
 # else a mounted /data volume, else a local file.
 _nudge_store = NudgeStore(resolve_nudge_path())
+
+# Delta/watch baseline store (app/deltawatch.py): one stored
+# snapshot per (kind, subject) for /v1/re-audit, /v1/contract-watch
+# and /v1/approval-watch; /v1/audit also writes its snapshot here
+# so a later re-audit can diff against it. Path resolution mirrors
+# the nudge store (LOCKSMITH_WATCH_PATH, else /data, else local).
+_watch_store = BaselineStore(resolve_watch_path())
 
 # --- x402 wiring -------------------------------------------------------------
 # The facilitator is chosen by X402_FACILITATOR_URL alone (plus CDP keys for
@@ -141,6 +159,38 @@ CONTRACT_DESCRIPTION = (
     "honeypot transfer rules."
 )
 
+REAUDIT_DESCRIPTION = (
+    "Re-audit one x402 endpoint and report ONLY what changed since "
+    "its last audit: a verdict change, observed challenge-term "
+    "changes (price, payTo, network, asset), and per-check status / "
+    "severity changes across the same eight non-destructive, unpaid "
+    "checks /v1/audit runs. Every /v1/audit call stores its result "
+    "as the baseline; with no audit on record, this call runs the "
+    "audit, stores the baseline, and answers baseline_established "
+    "with delta null. Half the price of a full audit."
+)
+
+CONTRACT_WATCH_DESCRIPTION = (
+    "Watch one Base contract's mutable risk fields — EIP-1967 proxy "
+    "implementation/admin/beacon slots, owner(), and Blockscout "
+    "source-verification status, the signals /v1/contract-check "
+    "reads. First call stores a baseline snapshot and answers "
+    "baseline_established; later calls return only the deltas "
+    "(implementation, admin, beacon, owner, verification changes) "
+    "against the stored baseline. Read-only."
+)
+
+APPROVAL_WATCH_DESCRIPTION = (
+    "Watch one Base wallet's ERC-20 token approvals: the "
+    "/v1/approval-check scan (Approval events over a stated recent "
+    "block window plus current allowance reads) with a stored "
+    "baseline. First call baselines the wallet's live approvals and "
+    "answers baseline_established; later calls return only NEW or "
+    "CHANGED approvals since the baseline, plus approvals that no "
+    "longer appear in the scan. Read-only; the scan is "
+    "window-bounded, so absence is not proof of revocation."
+)
+
 
 def _route_config(price: str, description: str, extension: dict) -> RouteConfig:
     return RouteConfig(
@@ -169,6 +219,19 @@ routes = {
     ),
     "POST /v1/contract-check": _route_config(
         settings.contract_price_usdc, CONTRACT_DESCRIPTION, contract_extension()
+    ),
+    "POST /v1/re-audit": _route_config(
+        settings.reaudit_price_usdc, REAUDIT_DESCRIPTION, reaudit_extension()
+    ),
+    "POST /v1/contract-watch": _route_config(
+        settings.contract_watch_price_usdc,
+        CONTRACT_WATCH_DESCRIPTION,
+        contract_watch_extension(),
+    ),
+    "POST /v1/approval-watch": _route_config(
+        settings.approval_watch_price_usdc,
+        APPROVAL_WATCH_DESCRIPTION,
+        approval_watch_extension(),
     ),
 }
 
@@ -212,6 +275,9 @@ def _openapi_with_ownership_proofs():
             "/v1/audit": _pay_terms(settings.audit_price_usdc),
             "/v1/approval-check": _pay_terms(settings.approval_price_usdc),
             "/v1/contract-check": _pay_terms(settings.contract_price_usdc),
+            "/v1/re-audit": _pay_terms(settings.reaudit_price_usdc),
+            "/v1/contract-watch": _pay_terms(settings.contract_watch_price_usdc),
+            "/v1/approval-watch": _pay_terms(settings.approval_watch_price_usdc),
         },
         guidance=(
             f"{settings.service_name} sells pay-per-call x402 endpoint security "
@@ -281,7 +347,14 @@ async def _unhandled_error(request: Request, exc: Exception):
     )
 
 
-_PASS_PATHS = {"/v1/audit", "/v1/approval-check", "/v1/contract-check"}
+_PASS_PATHS = {
+    "/v1/audit",
+    "/v1/approval-check",
+    "/v1/contract-check",
+    "/v1/re-audit",
+    "/v1/contract-watch",
+    "/v1/approval-watch",
+}
 
 
 def _price_units(price: str) -> int:
@@ -297,6 +370,9 @@ PRICE_UNITS = {
     "/v1/audit": _price_units(settings.audit_price_usdc),
     "/v1/approval-check": _price_units(settings.approval_price_usdc),
     "/v1/contract-check": _price_units(settings.contract_price_usdc),
+    "/v1/re-audit": _price_units(settings.reaudit_price_usdc),
+    "/v1/contract-watch": _price_units(settings.contract_watch_price_usdc),
+    "/v1/approval-watch": _price_units(settings.approval_watch_price_usdc),
 }
 
 
@@ -630,6 +706,9 @@ target endpoint is probed unpaid and is never charged.</p>
   <tr><td><code>POST /v1/audit</code></td><td>$0.10</td><td>Security-audit one x402 endpoint (paid, x402)</td></tr>
   <tr><td><code>POST /v1/approval-check</code></td><td>$0.03</td><td>Risky ERC-20 approval check for one Base wallet (paid, x402)</td></tr>
   <tr><td><code>POST /v1/contract-check</code></td><td>$0.10</td><td>Proxy/ownership/source risk report for one Base contract (paid, x402)</td></tr>
+  <tr><td><code>POST /v1/re-audit</code></td><td>$0.05</td><td>Delta re-audit of one x402 endpoint — only what changed since its last audit (paid, x402)</td></tr>
+  <tr><td><code>POST /v1/contract-watch</code></td><td>$0.03</td><td>Baseline/delta watch of one Base contract's proxy/owner/source signals (paid, x402)</td></tr>
+  <tr><td><code>POST /v1/approval-watch</code></td><td>$0.03</td><td>Baseline/delta watch of one Base wallet's ERC-20 approvals (paid, x402)</td></tr>
   <tr><td><code>GET /quote</code></td><td>free</td><td>Prices, asset, network, pay-to wallet</td></tr>
   <tr><td><code>GET /.well-known/x402</code></td><td>free</td><td>Machine-readable service manifest</td></tr>
   <tr><td><code>GET /skill.md</code></td><td>free</td><td>Documentation written for agents</td></tr>
@@ -677,6 +756,9 @@ async def quote():
             "/v1/audit": {"price": settings.audit_price_usdc, "purpose": "security audit of one x402 endpoint"},
             "/v1/approval-check": {"price": settings.approval_price_usdc, "purpose": "risky ERC-20 approval check for one Base wallet"},
             "/v1/contract-check": {"price": settings.contract_price_usdc, "purpose": "proxy/ownership/source risk report for one Base contract"},
+            "/v1/re-audit": {"price": settings.reaudit_price_usdc, "purpose": "delta re-audit of one x402 endpoint — only what changed since its last audit"},
+            "/v1/contract-watch": {"price": settings.contract_watch_price_usdc, "purpose": "baseline/delta watch of one Base contract's proxy, owner and source-verification signals"},
+            "/v1/approval-watch": {"price": settings.approval_watch_price_usdc, "purpose": "baseline/delta watch of one Base wallet's ERC-20 token approvals"},
         },
         "asset": "USDC",
         "network": settings.network,
@@ -970,6 +1052,24 @@ def _next_check(route_path: str) -> dict:
             "url": f"{STALLROW_BASE_URL}/v1/counterparty-report",
             "price_usd": COUNTERPARTY_REPORT_PRICE_USD,
         }
+    if route_path == "/v1/re-audit":
+        return {
+            "name": "audit",
+            "path": "/v1/audit",
+            "price_usd": float(settings.audit_price_usdc.strip().lstrip("$")),
+        }
+    if route_path == "/v1/contract-watch":
+        return {
+            "name": "contract-check",
+            "path": "/v1/contract-check",
+            "price_usd": float(settings.contract_price_usdc.strip().lstrip("$")),
+        }
+    if route_path == "/v1/approval-watch":
+        return {
+            "name": "approval-check",
+            "path": "/v1/approval-check",
+            "price_usd": float(settings.approval_price_usdc.strip().lstrip("$")),
+        }
     return {
         "name": "approval-check",
         "path": "/v1/approval-check",
@@ -999,6 +1099,15 @@ async def audit(req: AuditRequest):
     except Exception:  # noqa: BLE001 — never leak tracebacks to callers
         log.exception("audit failed for %s", endpoint_url)
         return JSONResponse({"error": "audit failed"}, status_code=502)
+    # Store this audit's snapshot as the /v1/re-audit baseline
+    # (Next-20 item 6: the audit engine persisted nothing before
+    # this build). Auxiliary to the delivery — a store failure is
+    # logged, never allowed to fail a paid audit; the next
+    # re-audit would simply establish a fresh baseline.
+    try:
+        _watch_store.put("audit", endpoint_url, audit_snapshot(result))
+    except Exception:  # noqa: BLE001 — baseline storage is auxiliary
+        log.exception("audit baseline store failed for %s", endpoint_url)
     return _finalize(result, "/v1/audit", {"endpoint_url": endpoint_url, "mode": req.mode})
 
 
@@ -1065,6 +1174,95 @@ async def contract_check(req: ContractCheckRequest):
         return JSONResponse({"error": "contract check failed"}, status_code=502)
     return _finalize(
         result, "/v1/contract-check", {"contract_address": req.contract_address.lower()}
+    )
+
+
+# --- delta / watch routes (Next-20 items 6-8, 2026-12-05) -------------------
+# Repeat-buyer delta shapes of the three routes above, engines in
+# app/deltawatch.py. Baselines live in the watch store (one snapshot
+# per subject, replaced after each call's delta is computed).
+
+
+class ReAuditRequest(BaseModel):
+    endpoint_url: str = Field(description="Full URL of the x402 endpoint (paid route) to re-audit")
+
+
+@app.post("/v1/re-audit")
+async def re_audit(req: ReAuditRequest):
+    """Paid endpoint — unreachable until the x402 middleware verifies payment."""
+    endpoint_url = req.endpoint_url.strip()
+    try:
+        result = await run_reaudit(
+            endpoint_url, store=_watch_store, timeout=settings.fetch_timeout_s
+        )
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=422)
+    except AuditUnavailable as e:
+        return JSONResponse({"error": f"re-audit unavailable: {e}"}, status_code=502)
+    except Exception:  # noqa: BLE001 — never leak tracebacks to callers
+        log.exception("re-audit failed for %s", endpoint_url)
+        return JSONResponse({"error": "re-audit failed"}, status_code=502)
+    return _finalize(result, "/v1/re-audit", {"endpoint_url": endpoint_url})
+
+
+class ContractWatchRequest(BaseModel):
+    contract_address: str = Field(
+        pattern=_ADDRESS_PATTERN,
+        description="Base contract address (0x-prefixed, 20 bytes) to watch for proxy/owner/source changes",
+    )
+
+
+@app.post("/v1/contract-watch")
+async def contract_watch(req: ContractWatchRequest):
+    """Paid endpoint — unreachable until the x402 middleware verifies payment."""
+    try:
+        async with httpx.AsyncClient(timeout=25.0) as http:
+            rpc, blockscout, _rpc_fallback = clients_for(settings, http)
+            result = await run_contract_watch(
+                req.contract_address, rpc=rpc, blockscout=blockscout, store=_watch_store
+            )
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=422)
+    except ChainUnavailable as e:
+        return JSONResponse({"error": f"contract watch unavailable: {e}"}, status_code=502)
+    except Exception:  # noqa: BLE001 — never leak tracebacks to callers
+        log.exception("contract watch failed for %s", req.contract_address)
+        return JSONResponse({"error": "contract watch failed"}, status_code=502)
+    return _finalize(
+        result, "/v1/contract-watch", {"contract_address": req.contract_address.lower()}
+    )
+
+
+class ApprovalWatchRequest(BaseModel):
+    wallet_address: str = Field(
+        pattern=_ADDRESS_PATTERN,
+        description="Base wallet address (0x-prefixed, 20 bytes) whose ERC-20 token approvals to watch",
+    )
+
+
+@app.post("/v1/approval-watch")
+async def approval_watch(req: ApprovalWatchRequest):
+    """Paid endpoint — unreachable until the x402 middleware verifies payment."""
+    try:
+        async with httpx.AsyncClient(timeout=25.0) as http:
+            rpc, blockscout, rpc_fallback = clients_for(settings, http)
+            result = await run_approval_watch(
+                req.wallet_address,
+                rpc=rpc,
+                blockscout=blockscout,
+                window_blocks=settings.approval_window_blocks,
+                rpc_fallback=rpc_fallback,
+                store=_watch_store,
+            )
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=422)
+    except ChainUnavailable as e:
+        return JSONResponse({"error": f"approval watch unavailable: {e}"}, status_code=502)
+    except Exception:  # noqa: BLE001 — never leak tracebacks to callers
+        log.exception("approval watch failed for %s", req.wallet_address)
+        return JSONResponse({"error": "approval watch failed"}, status_code=502)
+    return _finalize(
+        result, "/v1/approval-watch", {"wallet_address": req.wallet_address.lower()}
     )
 
 

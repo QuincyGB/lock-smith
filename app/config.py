@@ -62,6 +62,12 @@ class Settings:
     # Base chain sources they read (mirrors stall-row app/config.py).
     approval_price_usdc: str = "$0.03"
     contract_price_usdc: str = "$0.10"
+    # Delta / watch routes (Next-20 items 6-8, 2026-12-05): the
+    # re-audit delta is half the full audit; the watches follow the
+    # fleet's $0.03 watch shape (StallRow /v1/counterparty-watch).
+    reaudit_price_usdc: str = "$0.05"
+    contract_watch_price_usdc: str = "$0.03"
+    approval_watch_price_usdc: str = "$0.03"
     base_rpc_url: str = BASE_RPC_URL
     base_rpc_fallback_url: str = BASE_RPC_FALLBACK_URL
     blockscout_base_url: str = BLOCKSCOUT_BASE_URL
@@ -116,6 +122,9 @@ def load_settings() -> Settings:
         fleet_internal_secret=os.environ.get("FLEET_INTERNAL_SECRET", "").strip() or None,
         approval_price_usdc=os.environ.get("X402_APPROVAL_PRICE_USDC", "$0.03").strip(),
         contract_price_usdc=os.environ.get("X402_CONTRACT_PRICE_USDC", "$0.10").strip(),
+        reaudit_price_usdc=os.environ.get("X402_REAUDIT_PRICE_USDC", "$0.05").strip(),
+        contract_watch_price_usdc=os.environ.get("X402_CONTRACT_WATCH_PRICE_USDC", "$0.03").strip(),
+        approval_watch_price_usdc=os.environ.get("X402_APPROVAL_WATCH_PRICE_USDC", "$0.03").strip(),
         base_rpc_url=os.environ.get("BASE_RPC_URL", BASE_RPC_URL).strip(),
         base_rpc_fallback_url=os.environ.get(
             "BASE_RPC_FALLBACK_URL", BASE_RPC_FALLBACK_URL

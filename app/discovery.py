@@ -431,6 +431,343 @@ CONTRACT_OUTPUT_EXAMPLE = {
 }
 
 
+# --- delta / watch routes (Next-20 items 6-8, 2026-12-05) --------------------
+# POST /v1/re-audit ($0.05), POST /v1/contract-watch ($0.03) and
+# POST /v1/approval-watch ($0.03): repeat-buyer delta shapes of the
+# three routes above. The examples are SCHEMA EXAMPLES like the
+# due-diligence pair — shapes with fixture values, not recorded
+# results (labelled as such in the free samples).
+
+_DELTA_VERDICT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "previous": {"type": ["string", "null"]},
+        "current": {"type": ["string", "null"]},
+        "changed": {"type": "boolean"},
+    },
+}
+
+REAUDIT_INPUT_SCHEMA = {
+    "type": "object",
+    "required": ["endpoint_url"],
+    "properties": {
+        "endpoint_url": {
+            "type": "string",
+            "description": "Full URL of the x402 endpoint (paid route) to re-audit, e.g. https://service.example.com/v1/endpoint — must match the endpoint a prior /v1/audit (or /v1/re-audit) call audited for a delta to exist",
+        },
+    },
+}
+
+REAUDIT_OUTPUT_SCHEMA = {
+    "type": "object",
+    "required": ["ok", "service", "delta_version", "target", "status", "current", "delta"],
+    "properties": {
+        "ok": {"type": "boolean"},
+        "service": {"type": "string"},
+        "delta_version": {"type": "string"},
+        "target": {"type": "string"},
+        "status": {"type": "string", "enum": ["baseline_established", "delta"]},
+        "baseline_at": {"type": "string"},
+        "current": {
+            "type": "object",
+            "properties": {
+                "verdict": {"type": "string", "enum": ["SECURE", "FINDINGS", "EXPOSED"]},
+                "summary": {"type": "object"},
+                "terms_observed": {"type": "object"},
+            },
+        },
+        "delta": {
+            "type": ["object", "null"],
+            "properties": {
+                "changed": {"type": "boolean"},
+                "verdict": _DELTA_VERDICT_SCHEMA,
+                "terms_changes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "field": {"type": "string"},
+                            "previous": {"type": ["string", "null"]},
+                            "current": {"type": ["string", "null"]},
+                        },
+                    },
+                },
+                "check_changes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {"type": "string"},
+                            "name": {"type": ["string", "null"]},
+                            "previous_status": {"type": ["string", "null"]},
+                            "current_status": {"type": ["string", "null"]},
+                            "previous_severity": {"type": ["string", "null"]},
+                            "current_severity": {"type": ["string", "null"]},
+                        },
+                    },
+                },
+                "unchanged_checks": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+        "note": {"type": "string"},
+        "next_check": _NEXT_CHECK_SCHEMA,
+        "evidence": _EVIDENCE_SCHEMA,
+    },
+}
+
+REAUDIT_INPUT_EXAMPLE = {
+    "endpoint_url": "https://token-verdict-production.up.railway.app/v1/verdict",
+}
+
+REAUDIT_OUTPUT_EXAMPLE = {
+    "ok": True,
+    "service": "lock-smith",
+    "delta_version": "1.0",
+    "target": "https://token-verdict-production.up.railway.app/v1/verdict",
+    "status": "delta",
+    "baseline_at": "2026-12-01T00:00:00Z",
+    "current": {
+        "verdict": AUDIT_OUTPUT_EXAMPLE["verdict"],
+        "summary": AUDIT_OUTPUT_EXAMPLE["summary"],
+        "terms_observed": AUDIT_OUTPUT_EXAMPLE["terms_observed"],
+    },
+    "delta": {
+        "changed": False,
+        "verdict": {"previous": "SECURE", "current": "SECURE", "changed": False},
+        "terms_changes": [],
+        "check_changes": [],
+        "unchanged_checks": [c["id"] for c in AUDIT_OUTPUT_EXAMPLE["checks"]],
+    },
+    "note": (
+        "Delta is computed against the stored snapshot of the previous "
+        "audit of this endpoint (one snapshot kept per endpoint; this "
+        "call's audit is the new baseline). Only verdict, observed "
+        "challenge terms, and per-check status / severity changes are "
+        "reported — detail prose is not diffed."
+    ),
+    "next_check": {"name": "audit", "path": "/v1/audit", "price_usd": 0.10},
+    "evidence": {
+        "settlement_tx": None,
+        "input_hash": canonical_input_hash(REAUDIT_INPUT_EXAMPLE),
+        "timestamp": "2026-12-05T00:00:00Z",
+    },
+}
+
+CONTRACT_WATCH_INPUT_SCHEMA = {
+    "type": "object",
+    "required": ["contract_address"],
+    "properties": {
+        "contract_address": {
+            "type": "string",
+            "description": "Base contract address (0x-prefixed, 20 bytes) to watch, e.g. 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        },
+    },
+}
+
+CONTRACT_WATCH_OUTPUT_SCHEMA = {
+    "type": "object",
+    "required": ["ok", "service", "watch_version", "contract", "network", "status", "current", "delta"],
+    "properties": {
+        "ok": {"type": "boolean"},
+        "service": {"type": "string"},
+        "watch_version": {"type": "string"},
+        "contract": {"type": "string"},
+        "network": {"type": "string"},
+        "status": {"type": "string", "enum": ["baseline_established", "delta"]},
+        "baseline_at": {"type": "string"},
+        "current": {
+            "type": "object",
+            "properties": {
+                "is_contract": {"type": "boolean"},
+                "verdict": {"type": "string"},
+                "risk_level": {"type": ["string", "null"]},
+                "signals": {"type": "object"},
+            },
+        },
+        "delta": {
+            "type": ["object", "null"],
+            "properties": {
+                "changed": {"type": "boolean"},
+                "changes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "field": {"type": "string"},
+                            "previous": {},
+                            "current": {},
+                        },
+                    },
+                },
+                "implementation_changed": {"type": "boolean"},
+                "admin_changed": {"type": "boolean"},
+                "beacon_changed": {"type": "boolean"},
+                "owner_changed": {"type": "boolean"},
+                "source_verification_changed": {"type": "boolean"},
+                "verdict_changed": {"type": "boolean"},
+            },
+        },
+        "note": {"type": "string"},
+        "next_check": _NEXT_CHECK_SCHEMA,
+        "evidence": _EVIDENCE_SCHEMA,
+    },
+}
+
+CONTRACT_WATCH_INPUT_EXAMPLE = {
+    "contract_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+}
+
+CONTRACT_WATCH_OUTPUT_EXAMPLE = {
+    "ok": True,
+    "service": "lock-smith",
+    "watch_version": "1.0",
+    "contract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "network": "eip155:8453",
+    "status": "baseline_established",
+    "baseline_at": "2026-12-05T00:00:00Z",
+    "current": {
+        "is_contract": True,
+        "verdict": CONTRACT_OUTPUT_EXAMPLE["verdict"],
+        "risk_level": CONTRACT_OUTPUT_EXAMPLE["risk_level"],
+        "signals": {
+            "proxy": CONTRACT_OUTPUT_EXAMPLE["signals"]["proxy"],
+            "ownership": CONTRACT_OUTPUT_EXAMPLE["signals"]["ownership"],
+            "source": CONTRACT_OUTPUT_EXAMPLE["signals"]["source"],
+        },
+    },
+    "delta": None,
+    "note": (
+        "First watch call for this contract: the current proxy / "
+        "ownership / source signals were stored as the baseline. Buy "
+        "again later to receive the upgrade / owner-change delta "
+        "against it."
+    ),
+    "next_check": {"name": "contract-check", "path": "/v1/contract-check", "price_usd": 0.10},
+    "evidence": {
+        "settlement_tx": None,
+        "input_hash": canonical_input_hash(CONTRACT_WATCH_INPUT_EXAMPLE),
+        "timestamp": "2026-12-05T00:00:00Z",
+    },
+}
+
+APPROVAL_WATCH_INPUT_SCHEMA = {
+    "type": "object",
+    "required": ["wallet_address"],
+    "properties": {
+        "wallet_address": {
+            "type": "string",
+            "description": "Base wallet address (0x-prefixed, 20 bytes) whose ERC-20 token approvals to watch, e.g. 0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+        },
+    },
+}
+
+_APPROVAL_ENTRY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "token": {"type": ["string", "null"]},
+        "token_symbol": {"type": ["string", "null"]},
+        "spender": {"type": ["string", "null"]},
+        "spender_is_contract": {"type": ["boolean", "null"]},
+        "spender_name": {"type": ["string", "null"]},
+        "spender_source_verified": {"type": ["boolean", "null"]},
+        "allowance_raw": {"type": ["string", "null"]},
+        "unlimited": {"type": ["boolean", "null"]},
+        "risk_flags": {"type": "array", "items": {"type": "string"}},
+        "risk_level": {"type": ["string", "null"]},
+    },
+}
+
+APPROVAL_WATCH_OUTPUT_SCHEMA = {
+    "type": "object",
+    "required": ["ok", "service", "watch_version", "wallet", "network", "status", "current", "delta"],
+    "properties": {
+        "ok": {"type": "boolean"},
+        "service": {"type": "string"},
+        "watch_version": {"type": "string"},
+        "wallet": {"type": "string"},
+        "network": {"type": "string"},
+        "status": {"type": "string", "enum": ["baseline_established", "delta"]},
+        "baseline_at": {"type": "string"},
+        "current": {
+            "type": "object",
+            "properties": {
+                "verdict": {"type": "string"},
+                "counts": {"type": "object"},
+                "live_approvals": {"type": "integer"},
+            },
+        },
+        "coverage": {"type": "object"},
+        "delta": {
+            "type": ["object", "null"],
+            "properties": {
+                "changed": {"type": "boolean"},
+                "verdict": _DELTA_VERDICT_SCHEMA,
+                "new_approvals": {"type": "array", "items": _APPROVAL_ENTRY_SCHEMA},
+                "changed_approvals": {"type": "array", "items": {"type": "object"}},
+                "approvals_no_longer_in_scan": {"type": "array", "items": {"type": "object"}},
+                "counts": {"type": "object"},
+            },
+        },
+        "note": {"type": "string"},
+        "next_check": _NEXT_CHECK_SCHEMA,
+        "evidence": _EVIDENCE_SCHEMA,
+    },
+}
+
+APPROVAL_WATCH_INPUT_EXAMPLE = {
+    "wallet_address": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+}
+
+APPROVAL_WATCH_OUTPUT_EXAMPLE = {
+    "ok": True,
+    "service": "lock-smith",
+    "watch_version": "1.0",
+    "wallet": "0x097f9685d1e0752bf8b02d61e5ce9be7ea0fba7f",
+    "network": "eip155:8453",
+    "status": "baseline_established",
+    "baseline_at": "2026-12-05T00:00:00Z",
+    "current": {
+        "verdict": APPROVAL_OUTPUT_EXAMPLE["verdict"],
+        "counts": APPROVAL_OUTPUT_EXAMPLE["counts"],
+        "live_approvals": 0,
+    },
+    "coverage": APPROVAL_OUTPUT_EXAMPLE["coverage"],
+    "delta": None,
+    "note": (
+        "First watch call for this wallet: its current live approvals "
+        "were stored as the baseline. Buy again later to receive only "
+        "the new or changed approvals since it."
+    ),
+    "next_check": {"name": "approval-check", "path": "/v1/approval-check", "price_usd": 0.03},
+    "evidence": {
+        "settlement_tx": None,
+        "input_hash": canonical_input_hash(APPROVAL_WATCH_INPUT_EXAMPLE),
+        "timestamp": "2026-12-05T00:00:00Z",
+    },
+}
+
+
+def reaudit_extension() -> dict:
+    return bazaar_extension(
+        REAUDIT_INPUT_SCHEMA, REAUDIT_OUTPUT_SCHEMA,
+        REAUDIT_INPUT_EXAMPLE, REAUDIT_OUTPUT_EXAMPLE,
+    )
+
+
+def contract_watch_extension() -> dict:
+    return bazaar_extension(
+        CONTRACT_WATCH_INPUT_SCHEMA, CONTRACT_WATCH_OUTPUT_SCHEMA,
+        CONTRACT_WATCH_INPUT_EXAMPLE, CONTRACT_WATCH_OUTPUT_EXAMPLE,
+    )
+
+
+def approval_watch_extension() -> dict:
+    return bazaar_extension(
+        APPROVAL_WATCH_INPUT_SCHEMA, APPROVAL_WATCH_OUTPUT_SCHEMA,
+        APPROVAL_WATCH_INPUT_EXAMPLE, APPROVAL_WATCH_OUTPUT_EXAMPLE,
+    )
+
+
 def approval_extension() -> dict:
     return bazaar_extension(
         APPROVAL_INPUT_SCHEMA, APPROVAL_OUTPUT_SCHEMA,
@@ -526,11 +863,14 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
             f"POST /v1/audit ({settings.audit_price_usdc}) runs eight "
             "non-destructive, unpaid probes against one x402 endpoint. "
             f"POST /v1/approval-check ({settings.approval_price_usdc}) "
-            "reads one Base wallet's risky ERC-20 approvals over a "
-            f"stated recent block window. POST /v1/contract-check "
-            f"({settings.contract_price_usdc}) reports one Base "
-            "contract's proxy, ownership, source-verification and age "
-            "signals, stating what was actually read."
+            "reads one Base wallet's risky ERC-20 approvals. "
+            f"POST /v1/contract-check ({settings.contract_price_usdc}) "
+            "reports a Base contract's proxy/ownership signals. "
+            "Repeat-buyer deltas: /v1/re-audit "
+            f"({settings.reaudit_price_usdc}), /v1/contract-watch "
+            f"({settings.contract_watch_price_usdc}), /v1/approval-watch "
+            f"({settings.approval_watch_price_usdc}) — baseline first, "
+            "then only changes."
         ),
         "network": settings.network,
         "payTo": settings.pay_to,
@@ -625,6 +965,86 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                 },
             },
             {
+                "resource": f"{base_url}/v1/re-audit",
+                "method": "POST",
+                "price": settings.reaudit_price_usdc,
+                "scheme": "exact",
+                "mimeType": "application/json",
+                "description": (
+                    "Re-audit one x402 endpoint and report ONLY what "
+                    "changed since its last audit: verdict change, "
+                    "observed challenge-term changes (price, payTo, "
+                    "network, asset), and per-check status/severity "
+                    "changes across the same eight checks /v1/audit "
+                    "runs. The baseline is the stored snapshot of the "
+                    "prior audit; with no audit on record this call "
+                    "runs the audit, stores the baseline, and says so."
+                ),
+                "tags": ["x402", "security", "audit", "delta", "watch", "agents", "re-audit"],
+                "accepts": accepts(settings.reaudit_price_usdc),
+                "inputSchema": {
+                    **REAUDIT_INPUT_SCHEMA,
+                    "example": REAUDIT_INPUT_EXAMPLE,
+                },
+                "outputSchema": {
+                    **REAUDIT_OUTPUT_SCHEMA,
+                    "example": REAUDIT_OUTPUT_EXAMPLE,
+                },
+            },
+            {
+                "resource": f"{base_url}/v1/contract-watch",
+                "method": "POST",
+                "price": settings.contract_watch_price_usdc,
+                "scheme": "exact",
+                "mimeType": "application/json",
+                "description": (
+                    "Watch one Base contract's mutable risk fields: "
+                    "EIP-1967 proxy implementation/admin/beacon, "
+                    "owner(), and Blockscout source-verification "
+                    "status — the signals /v1/contract-check reads. "
+                    "First call stores the baseline snapshot and says "
+                    "so; later calls return only the deltas "
+                    "(implementation / admin / beacon / owner / "
+                    "verification changes) against it."
+                ),
+                "tags": ["x402", "security", "contracts", "proxy", "watch", "delta", "base"],
+                "accepts": accepts(settings.contract_watch_price_usdc),
+                "inputSchema": {
+                    **CONTRACT_WATCH_INPUT_SCHEMA,
+                    "example": CONTRACT_WATCH_INPUT_EXAMPLE,
+                },
+                "outputSchema": {
+                    **CONTRACT_WATCH_OUTPUT_SCHEMA,
+                    "example": CONTRACT_WATCH_OUTPUT_EXAMPLE,
+                },
+            },
+            {
+                "resource": f"{base_url}/v1/approval-watch",
+                "method": "POST",
+                "price": settings.approval_watch_price_usdc,
+                "scheme": "exact",
+                "mimeType": "application/json",
+                "description": (
+                    "Watch one Base wallet's ERC-20 token approvals: "
+                    "the /v1/approval-check scan (Approval events over "
+                    "a stated recent block window + current allowance "
+                    "reads) with a stored baseline. First call stores "
+                    "the baseline and says so; later calls return "
+                    "only NEW or CHANGED approvals since it, plus "
+                    "approvals that no longer appear in the scan."
+                ),
+                "tags": ["x402", "security", "approvals", "wallet", "watch", "delta", "base"],
+                "accepts": accepts(settings.approval_watch_price_usdc),
+                "inputSchema": {
+                    **APPROVAL_WATCH_INPUT_SCHEMA,
+                    "example": APPROVAL_WATCH_INPUT_EXAMPLE,
+                },
+                "outputSchema": {
+                    **APPROVAL_WATCH_OUTPUT_SCHEMA,
+                    "example": APPROVAL_WATCH_OUTPUT_EXAMPLE,
+                },
+            },
+            {
                 "resource": f"{base_url}/quote",
                 "method": "GET",
                 "price": "$0.00",
@@ -716,6 +1136,9 @@ _CARD_INPUT_EXAMPLES = {
     "/v1/audit": AUDIT_COMPACT_INPUT_EXAMPLE,
     "/v1/approval-check": APPROVAL_INPUT_EXAMPLE,
     "/v1/contract-check": CONTRACT_INPUT_EXAMPLE,
+    "/v1/re-audit": REAUDIT_INPUT_EXAMPLE,
+    "/v1/contract-watch": CONTRACT_WATCH_INPUT_EXAMPLE,
+    "/v1/approval-watch": APPROVAL_WATCH_INPUT_EXAMPLE,
 }
 
 
@@ -859,7 +1282,37 @@ source-verification status, and contract age, with a plain risk
 summary. It does not simulate buys/sells and cannot prove or rule
 out honeypot transfer logic.
 
-Every paid response (all three routes) carries `next_check` (one
+## Delta / watch routes (repeat buyers)
+
+`POST {base_url}/v1/re-audit` — {settings.reaudit_price_usdc} USDC
+on Base. Body: `{{"endpoint_url": "https://..."}}`. Runs the same
+eight-check audit as `/v1/audit` and returns ONLY what changed
+since that endpoint's last audit: a verdict change, observed
+challenge-term changes (price, payTo, network, asset), and
+per-check status/severity changes. Every `/v1/audit` and
+`/v1/re-audit` call stores its result as the baseline for the
+next one; with no audit on record, a re-audit runs the audit,
+stores the baseline, and answers `status: "baseline_established"`
+with `delta: null`.
+
+`POST {base_url}/v1/contract-watch` — {settings.contract_watch_price_usdc}
+USDC on Base. Body: `{{"contract_address": "0x..."}}`. Watches the
+mutable risk fields `/v1/contract-check` reads (EIP-1967 proxy
+implementation/admin/beacon, `owner()`, Blockscout
+source-verification status). First call stores the baseline
+snapshot (`status: "baseline_established"`, `delta: null`); later
+calls return only the field-level deltas, with headline flags for
+implementation / admin / beacon / owner / verification changes.
+
+`POST {base_url}/v1/approval-watch` — {settings.approval_watch_price_usdc}
+USDC on Base. Body: `{{"wallet_address": "0x..."}}`. The
+`/v1/approval-check` scan with a stored baseline: first call
+baselines the wallet's live approvals; later calls return only
+NEW or CHANGED approvals since the baseline, plus approvals that
+no longer appear in the current scan (the scan is window-bounded —
+absence is not proof of revocation, and the response says so).
+
+Every paid response (all six routes) carries `next_check` (one
 suggested follow-up route with its price) and `evidence`
 (`settlement_tx` when a settlement receipt exists, the sha256
 `input_hash` of the canonical request input, and the delivery
@@ -901,6 +1354,9 @@ def llms_txt(settings: Settings, base_url: str) -> str:
 - POST {base_url}/v1/audit ({settings.audit_price_usdc} USDC on Base, x402 v2): audit one endpoint URL {{"endpoint_url": "..."}}. Optional "mode": "compact" returns the same audit with headline pass summaries (findings keep full detail).
 - POST {base_url}/v1/approval-check ({settings.approval_price_usdc} USDC on Base, x402 v2): check one wallet's risky ERC-20 approvals {{"wallet_address": "0x..."}} — Approval events over a stated recent block window (default 50,000 blocks) + current allowance reads; unlimited allowances and EOAs/unverified spenders flagged; pre-window approvals are not enumerated.
 - POST {base_url}/v1/contract-check ({settings.contract_price_usdc} USDC on Base, x402 v2): structural risk report for one contract {{"contract_address": "0x..."}} — EIP-1967 proxy slots, owner presence, Blockscout source verification, contract age. Every paid response carries next_check + evidence (settlement_tx / input_hash / timestamp).
+- POST {base_url}/v1/re-audit ({settings.reaudit_price_usdc} USDC on Base, x402 v2): re-audit one endpoint {{"endpoint_url": "..."}} and report ONLY what changed since its last audit (verdict, observed challenge terms, per-check status/severity). Every /v1/audit call stores the baseline; with no audit on record the re-audit stores one and answers status=baseline_established.
+- POST {base_url}/v1/contract-watch ({settings.contract_watch_price_usdc} USDC on Base, x402 v2): watch one contract {{"contract_address": "0x..."}} — first call baselines its proxy implementation/admin/beacon, owner and source-verification signals; later calls return only the deltas.
+- POST {base_url}/v1/approval-watch ({settings.approval_watch_price_usdc} USDC on Base, x402 v2): watch one wallet's approvals {{"wallet_address": "0x..."}} — first call baselines its live ERC-20 approvals; later calls return only new or changed approvals since the baseline (window-bounded scan; absence from a later scan is not proof of revocation).
 - GET {base_url}/quote: free price quote.
 - GET {base_url}/.well-known/x402: service manifest.
 - GET {base_url}/.well-known/agent-card.json: A2A agent card (skills mirror the priced routes).

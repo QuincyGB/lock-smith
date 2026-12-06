@@ -13,6 +13,9 @@ PAID = {
     "/v1/audit": main.settings.audit_price_usdc,
     "/v1/approval-check": main.settings.approval_price_usdc,
     "/v1/contract-check": main.settings.contract_price_usdc,
+    "/v1/re-audit": main.settings.reaudit_price_usdc,
+    "/v1/contract-watch": main.settings.contract_watch_price_usdc,
+    "/v1/approval-watch": main.settings.approval_watch_price_usdc,
 }
 
 _DOC = None

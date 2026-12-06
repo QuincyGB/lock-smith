@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 .env
 lock-nudges.db
+lock-watch.db
