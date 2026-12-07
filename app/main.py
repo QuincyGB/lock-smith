@@ -988,6 +988,7 @@ async def audit_internal(req: AuditRequest, request: Request):
     return await audit(req)
 
 
+
 # --- Nudge inbox ------------------------------------------------------------------
 # The two-way leg of Fleet Check (app/nudge.py; spec:
 # x402-loop-kits/nudge-inbox.md). POST /v1/nudge is FREE — inbound
@@ -1362,6 +1363,48 @@ async def approval_watch(req: ApprovalWatchRequest):
     return _finalize(
         result, "/v1/approval-watch", {"wallet_address": req.wallet_address.lower()}
     )
+
+
+# --- fleet-internal watch paths (Next-20 Round 2 item 16) -------------------
+# StallRow's Watch Subscriptions run the two watch engines on a
+# cadence. The cross-stall call rides the fleet's standing internal
+# mechanism — the same secret-gated /v1/internal/* shape as
+# /v1/internal/audit (secret unset = 404, wrong secret = 403) — and
+# calls the paid routes' own handlers, so a subscription check IS a
+# watch call: same engine, same baseline store, same delta shape.
+# Absent from the x402 routes dict and every discovery surface.
+
+
+def _internal_gate(request: Request) -> JSONResponse | None:
+    """None = admitted, else the refusal response, exactly as
+    /v1/internal/audit's inline gate."""
+    secret = settings.fleet_internal_secret
+    if not secret:
+        return JSONResponse({"detail": "Not Found"}, status_code=404)
+    presented = request.headers.get("x-fleet-internal-secret", "")
+    if not hmac.compare_digest(presented, secret):
+        return JSONResponse({"error": "forbidden"}, status_code=403)
+    return None
+
+
+@app.post("/v1/internal/contract-watch")
+async def contract_watch_internal(req: ContractWatchRequest, request: Request):
+    """Fleet-internal unpaid path for StallRow's Watch
+    Subscriptions: the subscription runner's check engine call."""
+    refusal = _internal_gate(request)
+    if refusal is not None:
+        return refusal
+    return await contract_watch(req)
+
+
+@app.post("/v1/internal/approval-watch")
+async def approval_watch_internal(req: ApprovalWatchRequest, request: Request):
+    """Fleet-internal unpaid path for StallRow's Watch
+    Subscriptions: the subscription runner's check engine call."""
+    refusal = _internal_gate(request)
+    if refusal is not None:
+        return refusal
+    return await approval_watch(req)
 
 
 # --- sandbox twins (Next-20 #19) -------------------------------------------
