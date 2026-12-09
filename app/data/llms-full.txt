@@ -40,7 +40,7 @@ Worked response example (fixture):
       "status": "pass"
     },
     {
-      "detail": "Challenge terms are complete and consistent: exact on eip155:8453, amount 20000 units ($0.02), payTo 0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F.",
+      "detail": "Challenge terms are complete and consistent: exact on eip155:8453, amount 20000 units ($0.02), payTo 0x4e31ec77ca099fd95cbc1c4042ca26a249a38181.",
       "id": "challenge_sanity",
       "name": "Challenge sanity",
       "status": "pass"
@@ -98,7 +98,7 @@ Worked response example (fixture):
     "amount_units": "20000",
     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     "network": "eip155:8453",
-    "pay_to": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+    "pay_to": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
     "price": "$0.02"
   },
   "verdict": "SECURE"
@@ -285,7 +285,7 @@ Worked response example (fixture):
       "amount_units": "20000",
       "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
       "network": "eip155:8453",
-      "pay_to": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+      "pay_to": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
       "price": "$0.02"
     },
     "verdict": "SECURE"
