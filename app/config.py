@@ -49,6 +49,8 @@ class Settings:
     service_name: str
     fetch_timeout_s: float  # per-probe timeout for auditing the target
     port: int
+    canonical_base_url: str = "https://lock-smith.verdictrow.com"
+    display_name: str = "LockSmith"
     # Coinbase CDP facilitator credentials (optional). Only used when
     # X402_FACILITATOR_URL points at CDP — see use_cdp below.
     # Fleet-internal shared secret (optional). Gates the unpaid
@@ -117,6 +119,8 @@ def load_settings() -> Settings:
         network=network,
         facilitator_url=facilitator_url,
         service_name=os.environ.get("X402_SERVICE_NAME", "lock-smith").strip(),
+        canonical_base_url=os.environ.get("X402_CANONICAL_BASE_URL", "https://lock-smith.verdictrow.com").strip().rstrip("/"),
+        display_name=os.environ.get("X402_DISPLAY_NAME", "LockSmith").strip(),
         fetch_timeout_s=float(os.environ.get("LOCKSMITH_FETCH_TIMEOUT_S", "8")),
         port=int(os.environ.get("PORT", "3000")),
         fleet_internal_secret=os.environ.get("FLEET_INTERNAL_SECRET", "").strip() or None,

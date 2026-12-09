@@ -195,8 +195,9 @@ APPROVAL_WATCH_DESCRIPTION = (
 )
 
 
-def _route_config(price: str, description: str, extension: dict) -> RouteConfig:
+def _route_config(path: str, price: str, description: str, extension: dict) -> RouteConfig:
     return RouteConfig(
+        resource=f"{settings.canonical_base_url}{path}",
         accepts=[
             PaymentOption(
                 scheme="exact",
@@ -207,7 +208,7 @@ def _route_config(price: str, description: str, extension: dict) -> RouteConfig:
         ],
         description=description,
         mime_type="application/json",
-        service_name=settings.service_name,  # ≤32 chars, forwarded to Bazaar
+        service_name=settings.display_name,  # ≤32 chars, forwarded to Bazaar
         tags=_TAGS,
         extensions={
             "bazaar": extension,
@@ -220,23 +221,29 @@ def _route_config(price: str, description: str, extension: dict) -> RouteConfig:
 
 routes = {
     "POST /v1/audit": _route_config(
+        "/v1/audit",
         settings.audit_price_usdc, AUDIT_DESCRIPTION, audit_extension()
     ),
     "POST /v1/approval-check": _route_config(
+        "/v1/approval-check",
         settings.approval_price_usdc, APPROVAL_DESCRIPTION, approval_extension()
     ),
     "POST /v1/contract-check": _route_config(
+        "/v1/contract-check",
         settings.contract_price_usdc, CONTRACT_DESCRIPTION, contract_extension()
     ),
     "POST /v1/re-audit": _route_config(
+        "/v1/re-audit",
         settings.reaudit_price_usdc, REAUDIT_DESCRIPTION, reaudit_extension()
     ),
     "POST /v1/contract-watch": _route_config(
+        "/v1/contract-watch",
         settings.contract_watch_price_usdc,
         CONTRACT_WATCH_DESCRIPTION,
         contract_watch_extension(),
     ),
     "POST /v1/approval-watch": _route_config(
+        "/v1/approval-watch",
         settings.approval_watch_price_usdc,
         APPROVAL_WATCH_DESCRIPTION,
         approval_watch_extension(),
@@ -769,7 +776,7 @@ async def landing(request: Request):
     # (AgentBazaar, observed 2026-12-06; see app/a2a.py).
     accept = request.headers.get("accept", "")
     if "text/html" not in accept:
-        card = agent_card(settings, _public_base(request))
+        card = agent_card(settings, settings.canonical_base_url)
         return JSONResponse({
             "name": card["name"],
             "description": card["description"],
@@ -792,7 +799,7 @@ async def _a2a_dispatch(request: Request):
         return Response(status_code=405)
     if not isinstance(payload, dict) or "method" not in payload:
         return Response(status_code=405)
-    card = agent_card(settings, _public_base(request))
+    card = agent_card(settings, settings.canonical_base_url)
     method = payload.get("method") or ""
     if method in ("message/send", "SendMessage", "message/stream",
                   "SendStreamingMessage"):
@@ -850,7 +857,7 @@ async def quote():
 
 @app.get("/.well-known/x402")
 async def well_known(request: Request):
-    return JSONResponse(x402_manifest(settings, _public_base(request)))
+    return JSONResponse(x402_manifest(settings, settings.canonical_base_url))
 
 
 @app.get("/.well-known/402index-verify.txt", response_class=PlainTextResponse)
@@ -867,7 +874,7 @@ async def aipaygen_verify():
 
 @app.get("/.well-known/agent-card.json")
 async def agent_card_document(request: Request):
-    return JSONResponse(agent_card(settings, _public_base(request)))
+    return JSONResponse(agent_card(settings, settings.canonical_base_url))
 
 
 @app.get("/.well-known/stability-manifest.json")
