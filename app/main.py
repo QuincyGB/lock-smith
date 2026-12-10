@@ -138,7 +138,8 @@ AUDIT_DESCRIPTION = (
     "way an attacker would rattle them."
 )
 
-_TAGS = ["x402", "security", "audit", "agents"]
+# Task-word tags per route, at most five (CDP was observed keeping the first five).
+_ROUTE_TAGS = {'/v1/audit': ['x402-security-audit', 'security-audit', 'endpoint-verification', 'paywall', 'preflight'], '/v1/approval-check': ['token-approval-check', 'erc20-allowance', 'wallet-security', 'base'], '/v1/contract-check': ['smart-contract-risk', 'proxy-check', 'contract-audit', 'base'], '/v1/re-audit': ['endpoint-reaudit', 'change-detection', 'security-audit', 'drift'], '/v1/contract-watch': ['contract-monitoring', 'proxy-change', 'change-detection', 'base'], '/v1/approval-watch': ['approval-monitoring', 'erc20-allowance', 'change-detection', 'base']}
 
 APPROVAL_DESCRIPTION = (
     "Reads one Base wallet's risky ERC-20 token approvals: scans "
@@ -209,7 +210,7 @@ def _route_config(path: str, price: str, description: str, extension: dict) -> R
         description=description,
         mime_type="application/json",
         service_name=settings.display_name,  # ≤32 chars, forwarded to Bazaar
-        tags=_TAGS,
+        tags=_ROUTE_TAGS[path],
         extensions={
             "bazaar": extension,
             "fleet-pass": fleet_pass_extension(
@@ -869,7 +870,7 @@ async def index402_verify():
 @app.get("/.well-known/aipaygen-x402.txt", response_class=PlainTextResponse)
 async def aipaygen_verify():
     # AIPayGen domain-ownership verification: serves the payTo wallet address.
-    return "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181"
+    return settings.pay_to
 
 
 @app.get("/.well-known/agent-card.json")

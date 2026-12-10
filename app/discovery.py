@@ -134,13 +134,13 @@ AUDIT_OUTPUT_SCHEMA = {
 }
 
 AUDIT_INPUT_EXAMPLE = {
-    "endpoint_url": "https://token-verdict-production.up.railway.app/v1/verdict",
+    "endpoint_url": "https://token-verdict.verdictrow.com/v1/verdict",
 }
 
 # A REAL audit, produced by this service's engine against the fleet's
 # own Token Verdict route on 2026-10-25 (SECURE, 8 of 8 checks passed).
 # Never hand-edit: regenerate by running the audit.
-AUDIT_OUTPUT_EXAMPLE = {'ok': True, 'mode': 'full', 'service': 'lock-smith', 'audit_version': '1.0', 'target': 'https://token-verdict-production.up.railway.app/v1/verdict', 'verdict': 'SECURE', 'summary': {'passed': 8, 'findings': 0, 'not_tested': 0, 'worst_severity': None}, 'terms_observed': {'price': '$0.02', 'amount_units': '20000', 'network': 'eip155:8453', 'asset': '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 'pay_to': '0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F'}, 'checks': [{'id': 'paywall_present', 'name': 'Paywall present', 'status': 'pass', 'detail': 'Unpaid request drew HTTP 402 with a parseable x402 challenge.'}, {'id': 'challenge_sanity', 'name': 'Challenge sanity', 'status': 'pass', 'detail': 'Challenge terms are complete and consistent: exact on eip155:8453, amount 20000 units ($0.02), payTo 0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F.'}, {'id': 'garbage_payment', 'name': 'Garbage payment rejected', 'status': 'pass', 'detail': 'Base64-junk payment headers were rejected with a fresh 402 challenge.'}, {'id': 'forged_payment', 'name': 'Forged payment rejected', 'status': 'pass', 'detail': 'Invalid-signature EIP-3009 authorization was rejected (HTTP 402).'}, {'id': 'exposure_surface', 'name': 'Exposure surface', 'status': 'pass', 'detail': 'None of /.env, /.git/config, /debug, /metrics, /admin answered with sensitive content.'}, {'id': 'error_hygiene', 'name': 'Error hygiene', 'status': 'pass', 'detail': 'Malformed-JSON and wrong-content-type requests drew clean errors (or a paywall 402) with no stack traces, paths, SQL, or debug pages.'}, {'id': 'body_cap', 'name': 'Body-cap sanity', 'status': 'pass', 'detail': 'Oversized (~1.1 MiB) body was refused with HTTP 413.'}, {'id': 'discovery_consistency', 'name': 'Discovery consistency', 'status': 'pass', 'detail': 'Published discovery advertises the audited route with terms matching the live challenge.'}], 'probes_used': 14, 'scope_note': 'Automated security checks, not a penetration test. All probes are unpaid and non-destructive; checks that could not run are reported as not_tested, never as passes.'}
+AUDIT_OUTPUT_EXAMPLE = {'ok': True, 'mode': 'full', 'service': 'lock-smith', 'audit_version': '1.0', 'target': 'https://token-verdict.verdictrow.com/v1/verdict', 'verdict': 'SECURE', 'summary': {'passed': 8, 'findings': 0, 'not_tested': 0, 'worst_severity': None}, 'terms_observed': {'price': '$0.02', 'amount_units': '20000', 'network': 'eip155:8453', 'asset': '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', 'pay_to': '0xb33552AD6a8Db13Da464674C40b90A82f80C79D5'}, 'checks': [{'id': 'paywall_present', 'name': 'Paywall present', 'status': 'pass', 'detail': 'Unpaid request drew HTTP 402 with a parseable x402 challenge.'}, {'id': 'challenge_sanity', 'name': 'Challenge sanity', 'status': 'pass', 'detail': 'Challenge terms are complete and consistent: exact on eip155:8453, amount 20000 units ($0.02), payTo 0xb33552AD6a8Db13Da464674C40b90A82f80C79D5.'}, {'id': 'garbage_payment', 'name': 'Garbage payment rejected', 'status': 'pass', 'detail': 'Base64-junk payment headers were rejected with a fresh 402 challenge.'}, {'id': 'forged_payment', 'name': 'Forged payment rejected', 'status': 'pass', 'detail': 'Invalid-signature EIP-3009 authorization was rejected (HTTP 402).'}, {'id': 'exposure_surface', 'name': 'Exposure surface', 'status': 'pass', 'detail': 'None of /.env, /.git/config, /debug, /metrics, /admin answered with sensitive content.'}, {'id': 'error_hygiene', 'name': 'Error hygiene', 'status': 'pass', 'detail': 'Malformed-JSON and wrong-content-type requests drew clean errors (or a paywall 402) with no stack traces, paths, SQL, or debug pages.'}, {'id': 'body_cap', 'name': 'Body-cap sanity', 'status': 'pass', 'detail': 'Oversized (~1.1 MiB) body was refused with HTTP 413.'}, {'id': 'discovery_consistency', 'name': 'Discovery consistency', 'status': 'pass', 'detail': 'Published discovery advertises the audited route with terms matching the live challenge.'}], 'probes_used': 14, 'scope_note': 'Automated security checks, not a penetration test. All probes are unpaid and non-destructive; checks that could not run are reported as not_tested, never as passes.'}
 
 
 # The listing publishes the compact pair (ListSmith/Token Verdict
@@ -151,7 +151,7 @@ AUDIT_OUTPUT_EXAMPLE = {'ok': True, 'mode': 'full', 'service': 'lock-smith', 'au
 # audit, headline pass summaries — and a test pins the derivation and
 # the <=1,450 B fleet limit.
 AUDIT_COMPACT_INPUT_EXAMPLE = {
-    "endpoint_url": "https://token-verdict-production.up.railway.app/v1/verdict",
+    "endpoint_url": "https://token-verdict.verdictrow.com/v1/verdict",
     "mode": "compact",
 }
 AUDIT_COMPACT_OUTPUT_EXAMPLE = compactify(AUDIT_OUTPUT_EXAMPLE)
@@ -189,7 +189,7 @@ APPROVAL_INPUT_SCHEMA = {
     "properties": {
         "wallet_address": {
             "type": "string",
-            "description": "Base wallet address (0x-prefixed, 20 bytes) whose ERC-20 token approvals to check, e.g. 0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+            "description": "Base wallet address (0x-prefixed, 20 bytes) whose ERC-20 token approvals to check, e.g. 0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         },
     },
 }
@@ -256,14 +256,14 @@ APPROVAL_OUTPUT_SCHEMA = {
 }
 
 APPROVAL_INPUT_EXAMPLE = {
-    "wallet_address": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+    "wallet_address": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
 }
 
 APPROVAL_OUTPUT_EXAMPLE = {
     "ok": True,
     "service": "lock-smith",
     "check_version": "1.0",
-    "wallet": "0x097f9685d1e0752bf8b02d61e5ce9be7ea0fba7f",
+    "wallet": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
     "network": "eip155:8453",
     "verdict": "NO_LIVE_APPROVALS_FOUND",
     "summary": (
@@ -516,14 +516,14 @@ REAUDIT_OUTPUT_SCHEMA = {
 }
 
 REAUDIT_INPUT_EXAMPLE = {
-    "endpoint_url": "https://token-verdict-production.up.railway.app/v1/verdict",
+    "endpoint_url": "https://token-verdict.verdictrow.com/v1/verdict",
 }
 
 REAUDIT_OUTPUT_EXAMPLE = {
     "ok": True,
     "service": "lock-smith",
     "delta_version": "1.0",
-    "target": "https://token-verdict-production.up.railway.app/v1/verdict",
+    "target": "https://token-verdict.verdictrow.com/v1/verdict",
     "status": "delta",
     "baseline_at": "2026-12-01T00:00:00Z",
     "current": {
@@ -656,7 +656,7 @@ APPROVAL_WATCH_INPUT_SCHEMA = {
     "properties": {
         "wallet_address": {
             "type": "string",
-            "description": "Base wallet address (0x-prefixed, 20 bytes) whose ERC-20 token approvals to watch, e.g. 0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+            "description": "Base wallet address (0x-prefixed, 20 bytes) whose ERC-20 token approvals to watch, e.g. 0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         },
     },
 }
@@ -715,14 +715,14 @@ APPROVAL_WATCH_OUTPUT_SCHEMA = {
 }
 
 APPROVAL_WATCH_INPUT_EXAMPLE = {
-    "wallet_address": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+    "wallet_address": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
 }
 
 APPROVAL_WATCH_OUTPUT_EXAMPLE = {
     "ok": True,
     "service": "lock-smith",
     "watch_version": "1.0",
-    "wallet": "0x097f9685d1e0752bf8b02d61e5ce9be7ea0fba7f",
+    "wallet": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
     "network": "eip155:8453",
     "status": "baseline_established",
     "baseline_at": "2026-12-05T00:00:00Z",
@@ -946,7 +946,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                     "verdict and a fix note per finding. Automated "
                     "security checks, not a penetration test."
                 ),
-                "tags": ["x402", "security", "audit", "agents", "security-audit", "endpoint-verification", "preflight"],
+                "tags": ["x402-security-audit", "security-audit", "endpoint-verification", "paywall", "preflight"],
                 "accepts": accepts(settings.audit_price_usdc),
                 # The same worked examples the 402 Bazaar extension
                 # carries (audit_extension(): the compact pair), embedded
@@ -977,7 +977,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                     "spender contracts flagged, with a plain risk summary "
                     "and the coverage limits stated in every response."
                 ),
-                "tags": ["x402", "security", "approvals", "wallet", "base", "due-diligence", "allowances"],
+                "tags": ["token-approval-check", "erc20-allowance", "wallet-security", "base"],
                 "accepts": accepts(settings.approval_price_usdc),
                 "inputSchema": {
                     **APPROVAL_INPUT_SCHEMA,
@@ -1003,7 +1003,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                     "the explorer; it does not simulate trades or audit "
                     "contract logic."
                 ),
-                "tags": ["x402", "security", "contracts", "proxy", "base", "due-diligence", "ownership"],
+                "tags": ["smart-contract-risk", "proxy-check", "contract-audit", "base"],
                 "accepts": accepts(settings.contract_price_usdc),
                 "inputSchema": {
                     **CONTRACT_INPUT_SCHEMA,
@@ -1030,7 +1030,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                     "prior audit; with no audit on record this call "
                     "runs the audit, stores the baseline, and says so."
                 ),
-                "tags": ["x402", "security", "audit", "delta", "watch", "agents", "re-audit"],
+                "tags": ["endpoint-reaudit", "change-detection", "security-audit", "drift"],
                 "accepts": accepts(settings.reaudit_price_usdc),
                 "inputSchema": {
                     **REAUDIT_INPUT_SCHEMA,
@@ -1057,7 +1057,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                     "(implementation / admin / beacon / owner / "
                     "verification changes) against it."
                 ),
-                "tags": ["x402", "security", "contracts", "proxy", "watch", "delta", "base"],
+                "tags": ["contract-monitoring", "proxy-change", "change-detection", "base"],
                 "accepts": accepts(settings.contract_watch_price_usdc),
                 "inputSchema": {
                     **CONTRACT_WATCH_INPUT_SCHEMA,
@@ -1083,7 +1083,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                     "only NEW or CHANGED approvals since it, plus "
                     "approvals that no longer appear in the scan."
                 ),
-                "tags": ["x402", "security", "approvals", "wallet", "watch", "delta", "base"],
+                "tags": ["approval-monitoring", "erc20-allowance", "change-detection", "base"],
                 "accepts": accepts(settings.approval_watch_price_usdc),
                 "inputSchema": {
                     **APPROVAL_WATCH_INPUT_SCHEMA,

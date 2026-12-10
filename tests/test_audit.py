@@ -16,7 +16,7 @@ import pytest
 from app.audit import AuditUnavailable, CheckResult, compose_verdict, run_audit
 
 USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
-OWNER = "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F"
+OWNER = "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
 TARGET = "https://target.example.com/v1/thing"
 ORIGIN = "https://target.example.com"
 

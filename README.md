@@ -11,7 +11,7 @@ concrete fix note for every finding.
 
 - **Route:** `POST /v1/audit` — **$0.10 flat** (USDC on Base, x402 v2 exact scheme)
 - **Input:** `{"endpoint_url": "https://your-service.example.com/v1/route"}`
-- **Pay to:** `0x4e31ec77ca099fd95cbc1c4042ca26a249a38181`
+- **Pay to:** `0xb33552AD6a8Db13Da464674C40b90A82f80C79D5`
 - **Live:** https://lock-smith-production.up.railway.app
 
 No accounts, no API keys: payment is the authentication. LockSmith
@@ -92,7 +92,7 @@ services and returned SECURE (8/8) on each.
 ## Fleet & discovery links
 
 One of five Verdict Row stalls — 40 priced routes fleet-wide, one
-payTo (`0x4e31ec77ca099fd95cbc1c4042ca26a249a38181`), contact
+payTo (`0xb33552AD6a8Db13Da464674C40b90A82f80C79D5`), contact
 patrol@verdictrow.com (Ren, Verdict Row Patrol).
 
 - **Inspector Quickstart Pack** (hosted on StallRow):

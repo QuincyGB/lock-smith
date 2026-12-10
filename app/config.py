@@ -12,7 +12,8 @@ BASE_MAINNET = "eip155:8453"
 
 # His payout wallet on Base (EVM) — the same payTo the whole fleet uses.
 # Overridable via X402_PAY_TO.
-OWNER_WALLET = "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181"
+# Fleet ops wallet (payTo since 2026-12-09; Phantom is sweep-only).
+OWNER_WALLET = "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5"
 PLACEHOLDER_WALLETS = {"0x0000000000000000000000000000000000000000"}
 
 # ultravioletadao public x402 facilitator (no keys). Verified via /supported:

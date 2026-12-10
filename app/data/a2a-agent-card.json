@@ -77,7 +77,7 @@
         "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
         "display": "$0.10",
         "network": "eip155:8453",
-        "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+        "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         "protocol": "x402",
         "scheme": "exact",
         "usd": "0.1"
@@ -109,7 +109,7 @@
         "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
         "display": "$0.03",
         "network": "eip155:8453",
-        "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+        "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         "protocol": "x402",
         "scheme": "exact",
         "usd": "0.03"
@@ -141,7 +141,7 @@
         "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
         "display": "$0.10",
         "network": "eip155:8453",
-        "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+        "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         "protocol": "x402",
         "scheme": "exact",
         "usd": "0.1"
@@ -173,7 +173,7 @@
         "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
         "display": "$0.05",
         "network": "eip155:8453",
-        "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+        "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         "protocol": "x402",
         "scheme": "exact",
         "usd": "0.05"
@@ -205,7 +205,7 @@
         "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
         "display": "$0.03",
         "network": "eip155:8453",
-        "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+        "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         "protocol": "x402",
         "scheme": "exact",
         "usd": "0.03"
@@ -237,7 +237,7 @@
         "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
         "display": "$0.03",
         "network": "eip155:8453",
-        "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+        "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
         "protocol": "x402",
         "scheme": "exact",
         "usd": "0.03"
@@ -260,7 +260,7 @@
     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     "discovery": "https://lock-smith-production.up.railway.app/.well-known/x402",
     "network": "eip155:8453",
-    "payTo": "0x4e31ec77ca099fd95cbc1c4042ca26a249a38181",
+    "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
     "scheme": "exact",
     "version": 2
   }

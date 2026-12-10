@@ -59,6 +59,7 @@ def loop_offer() -> dict:
             "webhook when it changes."
         ),
         "discovery": "/.well-known/verdict-row.json",
+        "next_call": {"route": "/v1/re-audit", "method": "POST", "price_usd": 0.05, "when": "after fixing audit findings, or on a schedule, to see only what changed; contract/approval targets can use the watch subscription below"},
         "offers": [
             {
                 "id": "fleet_pass",
@@ -145,6 +146,15 @@ def loop_offer() -> dict:
                     "deliveries_debited": False,
                     "ledger": ledger,
                 },
+            },
+            {
+                "id": "watch_subscription",
+                "route": "/v1/watch-subscription",
+                "url": f"{ledger}/v1/watch-subscription",
+                "method": "POST",
+                "price_usd": 0.30,
+                "what_it_is": "10 recurring checks of one contract or approval target, prepaid; only a CHANGED check is delivered (webhook plus free poll). 90-day expiry.",
+                "terms": {"checks": 10, "kinds": ["contract", "approval", "verdict"], "ledger": ledger},
             },
             {
                 "id": "recheck_feed",
