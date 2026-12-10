@@ -31,32 +31,32 @@
   "services": [
     {
       "amount": "100000",
-      "endpoint": "https://lock-smith-production.up.railway.app/v1/audit",
+      "endpoint": "https://lock-smith.verdictrow.com/v1/audit",
       "name": "/v1/audit"
     },
     {
       "amount": "30000",
-      "endpoint": "https://lock-smith-production.up.railway.app/v1/approval-check",
+      "endpoint": "https://lock-smith.verdictrow.com/v1/approval-check",
       "name": "/v1/approval-check"
     },
     {
       "amount": "100000",
-      "endpoint": "https://lock-smith-production.up.railway.app/v1/contract-check",
+      "endpoint": "https://lock-smith.verdictrow.com/v1/contract-check",
       "name": "/v1/contract-check"
     },
     {
       "amount": "50000",
-      "endpoint": "https://lock-smith-production.up.railway.app/v1/re-audit",
+      "endpoint": "https://lock-smith.verdictrow.com/v1/re-audit",
       "name": "/v1/re-audit"
     },
     {
       "amount": "30000",
-      "endpoint": "https://lock-smith-production.up.railway.app/v1/contract-watch",
+      "endpoint": "https://lock-smith.verdictrow.com/v1/contract-watch",
       "name": "/v1/contract-watch"
     },
     {
       "amount": "30000",
-      "endpoint": "https://lock-smith-production.up.railway.app/v1/approval-watch",
+      "endpoint": "https://lock-smith.verdictrow.com/v1/approval-watch",
       "name": "/v1/approval-watch"
     }
   ],
@@ -83,15 +83,13 @@
         "usd": "0.1"
       },
       "tags": [
-        "x402",
-        "security",
-        "audit",
-        "agents",
+        "x402-security-audit",
         "security-audit",
         "endpoint-verification",
+        "paywall",
         "preflight"
       ],
-      "url": "https://lock-smith-production.up.railway.app/v1/audit"
+      "url": "https://lock-smith.verdictrow.com/v1/audit"
     },
     {
       "description": "Read one Base wallet's risky ERC-20 token approvals: Approval events scanned over a stated recent block window, current allowances read on-chain, unlimited allowances and allowances to EOAs or unverified spender contracts flagged, with a plain risk summary and the coverage limits stated in every response.",
@@ -115,15 +113,12 @@
         "usd": "0.03"
       },
       "tags": [
-        "x402",
-        "security",
-        "approvals",
-        "wallet",
-        "base",
-        "due-diligence",
-        "allowances"
+        "token-approval-check",
+        "erc20-allowance",
+        "wallet-security",
+        "base"
       ],
-      "url": "https://lock-smith-production.up.railway.app/v1/approval-check"
+      "url": "https://lock-smith.verdictrow.com/v1/approval-check"
     },
     {
       "description": "Structural risk report for one Base contract: EIP-1967 proxy implementation/admin/beacon slots, owner presence, Blockscout source-verification status, and contract age, with a plain risk summary. Reports only signals actually read on-chain or from the explorer; it does not simulate trades or audit contract logic.",
@@ -147,15 +142,12 @@
         "usd": "0.1"
       },
       "tags": [
-        "x402",
-        "security",
-        "contracts",
-        "proxy",
-        "base",
-        "due-diligence",
-        "ownership"
+        "smart-contract-risk",
+        "proxy-check",
+        "contract-audit",
+        "base"
       ],
-      "url": "https://lock-smith-production.up.railway.app/v1/contract-check"
+      "url": "https://lock-smith.verdictrow.com/v1/contract-check"
     },
     {
       "description": "Re-audit one x402 endpoint and report ONLY what changed since its last audit: verdict change, observed challenge-term changes (price, payTo, network, asset), and per-check status/severity changes across the same eight checks /v1/audit runs. The baseline is the stored snapshot of the prior audit; with no audit on record this call runs the audit, stores the baseline, and says so.",
@@ -179,15 +171,12 @@
         "usd": "0.05"
       },
       "tags": [
-        "x402",
-        "security",
-        "audit",
-        "delta",
-        "watch",
-        "agents",
-        "re-audit"
+        "endpoint-reaudit",
+        "change-detection",
+        "security-audit",
+        "drift"
       ],
-      "url": "https://lock-smith-production.up.railway.app/v1/re-audit"
+      "url": "https://lock-smith.verdictrow.com/v1/re-audit"
     },
     {
       "description": "Watch one Base contract's mutable risk fields: EIP-1967 proxy implementation/admin/beacon, owner(), and Blockscout source-verification status — the signals /v1/contract-check reads. First call stores the baseline snapshot and says so; later calls return only the deltas (implementation / admin / beacon / owner / verification changes) against it.",
@@ -211,15 +200,12 @@
         "usd": "0.03"
       },
       "tags": [
-        "x402",
-        "security",
-        "contracts",
-        "proxy",
-        "watch",
-        "delta",
+        "contract-monitoring",
+        "proxy-change",
+        "change-detection",
         "base"
       ],
-      "url": "https://lock-smith-production.up.railway.app/v1/contract-watch"
+      "url": "https://lock-smith.verdictrow.com/v1/contract-watch"
     },
     {
       "description": "Watch one Base wallet's ERC-20 token approvals: the /v1/approval-check scan (Approval events over a stated recent block window + current allowance reads) with a stored baseline. First call stores the baseline and says so; later calls return only NEW or CHANGED approvals since it, plus approvals that no longer appear in the scan.",
@@ -243,15 +229,12 @@
         "usd": "0.03"
       },
       "tags": [
-        "x402",
-        "security",
-        "approvals",
-        "wallet",
-        "watch",
-        "delta",
+        "approval-monitoring",
+        "erc20-allowance",
+        "change-detection",
         "base"
       ],
-      "url": "https://lock-smith-production.up.railway.app/v1/approval-watch"
+      "url": "https://lock-smith.verdictrow.com/v1/approval-watch"
     }
   ],
   "url": "https://lock-smith-production.up.railway.app",

@@ -38,7 +38,11 @@ USDC_ASSET = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 # permanently — removing it un-verifies the x402scan listing.
 # DO NOT REMOVE.
 OWNERSHIP_PROOFS: list[str] = [
-    "0xa83562902f31c86319b1b60c7ecdcd4662807dd85b91e2547798cccbe1ba5ccb0232a908182471d39f4790aec4614e99246753b0828b1ead407ff465708adc401c"
+    "0xa83562902f31c86319b1b60c7ecdcd4662807dd85b91e2547798cccbe1ba5ccb0232a908182471d39f4790aec4614e99246753b0828b1ead407ff465708adc401c",
+    # ops payTo, EIP-191 bare origin https://lock-smith-production.up.railway.app (2026-12-10, appended)
+    "0xfe502147e1569e5919d3b764cfea4cedecdf77cba8de4963f8d491a7344b34be4fbeaba16033d6f16c51032979929d7b7b1b7286b3d26c29f22571cb8509607f1b",
+    # ops payTo, EIP-191 bare origin https://lock-smith.verdictrow.com (2026-12-10, appended)
+    "0x55795cd00ffb9d40458e0dec133fa0ee54b456c48eeed31769f979826a3551dd65e16af1db1de6a15275b229e2a7bc90674894aa861c183037519274b6345e941c",
 ]
 
 
