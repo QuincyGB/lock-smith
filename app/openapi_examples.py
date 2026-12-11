@@ -12,7 +12,8 @@ OpenAPI example object is named "worked_example", its summary says
 x-worked-example: {fixture: true}. No grader should mistake them
 for live results; buy the route for live data.
 
-Only examples are added — no route, price, or schema shape changes.
+Examples and the existing Bazaar output schema are added — no route,
+price, or schema shape changes.
 """
 
 from __future__ import annotations
@@ -20,6 +21,12 @@ from __future__ import annotations
 import copy
 
 from .discovery import (
+    APPROVAL_WATCH_OUTPUT_SCHEMA,
+    CONTRACT_WATCH_OUTPUT_SCHEMA,
+    REAUDIT_OUTPUT_SCHEMA,
+    CONTRACT_OUTPUT_SCHEMA,
+    APPROVAL_OUTPUT_SCHEMA,
+    AUDIT_OUTPUT_SCHEMA,
     APPROVAL_INPUT_EXAMPLE,
     APPROVAL_OUTPUT_EXAMPLE,
     APPROVAL_WATCH_INPUT_EXAMPLE,
@@ -41,6 +48,17 @@ WORKED_EXAMPLES: dict[str, tuple[dict, dict]] = {
     "/v1/re-audit": (REAUDIT_INPUT_EXAMPLE, REAUDIT_OUTPUT_EXAMPLE),
     "/v1/contract-watch": (CONTRACT_WATCH_INPUT_EXAMPLE, CONTRACT_WATCH_OUTPUT_EXAMPLE),
     "/v1/approval-watch": (APPROVAL_WATCH_INPUT_EXAMPLE, APPROVAL_WATCH_OUTPUT_EXAMPLE),
+}
+
+# Same output-schema objects the Bazaar extensions publish (single
+# source in app/discovery.py); AgentCash reads responses.200 schema.
+OUTPUT_SCHEMAS: dict[str, dict] = {
+    "/v1/audit": AUDIT_OUTPUT_SCHEMA,
+    "/v1/approval-check": APPROVAL_OUTPUT_SCHEMA,
+    "/v1/contract-check": CONTRACT_OUTPUT_SCHEMA,
+    "/v1/re-audit": REAUDIT_OUTPUT_SCHEMA,
+    "/v1/contract-watch": CONTRACT_WATCH_OUTPUT_SCHEMA,
+    "/v1/approval-watch": APPROVAL_WATCH_OUTPUT_SCHEMA,
 }
 
 FIXTURE_SUMMARY = (
@@ -92,6 +110,7 @@ def add_worked_examples(schema: dict) -> dict:
         rcontent = ok.setdefault("content", {}).setdefault(
             "application/json", {}
         )
+        rcontent["schema"] = copy.deepcopy(OUTPUT_SCHEMAS[path])
         rcontent["examples"] = {
             "worked_example": {
                 "summary": FIXTURE_SUMMARY,
