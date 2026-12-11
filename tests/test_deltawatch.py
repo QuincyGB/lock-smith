@@ -59,7 +59,6 @@ def _challenge(response):
 @pytest.mark.parametrize(
     "path,body,amount",
     [
-        ("/v1/re-audit", {"endpoint_url": TARGET}, "50000"),
         ("/v1/contract-watch", {"contract_address": USDC}, "30000"),
         ("/v1/approval-watch", {"wallet_address": WALLET}, "30000"),
     ],
@@ -78,16 +77,14 @@ def test_new_routes_paywalled_at_their_prices(client, path, body, amount):
 
 
 def test_new_routes_priced_and_fleet_pass_eligible():
-    assert main.PRICE_UNITS["/v1/re-audit"] == 50_000
     assert main.PRICE_UNITS["/v1/contract-watch"] == 30_000
     assert main.PRICE_UNITS["/v1/approval-watch"] == 30_000
-    for path in ("/v1/re-audit", "/v1/contract-watch", "/v1/approval-watch"):
+    for path in ("/v1/contract-watch", "/v1/approval-watch"):
         assert path in main._PASS_PATHS
 
 
 def test_quote_lists_new_routes(client):
     body = client.get("/quote").json()
-    assert body["endpoints"]["/v1/re-audit"]["price"] == "$0.05"
     assert body["endpoints"]["/v1/contract-watch"]["price"] == "$0.03"
     assert body["endpoints"]["/v1/approval-watch"]["price"] == "$0.03"
 
@@ -403,6 +400,21 @@ def test_approval_watch_removed_approval_is_reported(store, monkeypatch):
 
 
 def test_next_check_suggestions_for_new_routes():
-    assert main._next_check("/v1/re-audit")["path"] == "/v1/audit"
     assert main._next_check("/v1/contract-watch")["path"] == "/v1/contract-check"
     assert main._next_check("/v1/approval-watch")["path"] == "/v1/approval-check"
+
+def test_reaudit_hidden_off_sale_and_discovery(client):
+    # Handler + engine + baselines retained, but not routed (a routed
+    # handler with no paywall config would serve free).
+    assert callable(main.re_audit)
+    assert "/v1/re-audit" not in main.PRICE_UNITS
+    assert "/v1/re-audit" not in main._PASS_PATHS
+    assert "POST /v1/re-audit" not in main.routes
+    assert "re-audit" not in main.A2A_SKILLS
+    assert client.post("/v1/re-audit", json={"endpoint_url": TARGET}).status_code == 404
+    for path in ("/.well-known/x402", "/quote", "/llms.txt", "/skill.md",
+                 "/llms-full.txt", "/samples", "/openapi.json",
+                 "/.well-known/agent-card.json", "/.well-known/a2a-agent-card.json"):
+        assert "re-audit" not in client.get(path).text, path
+    assert client.get("/sample/re-audit").status_code == 404
+    assert client.post("/sandbox/v1/re-audit", json={}).status_code == 404

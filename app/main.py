@@ -73,7 +73,6 @@ from .discovery import (
     contract_watch_extension,
     fleet_pass_extension,
     llms_txt,
-    reaudit_extension,
     skill_md,
     x402_manifest,
 )
@@ -139,7 +138,7 @@ AUDIT_DESCRIPTION = (
 )
 
 # Task-word tags per route, at most five (CDP was observed keeping the first five).
-_ROUTE_TAGS = {'/v1/audit': ['x402-security-audit', 'security-audit', 'endpoint-verification', 'paywall', 'preflight'], '/v1/approval-check': ['token-approval-check', 'erc20-allowance', 'wallet-security', 'base'], '/v1/contract-check': ['smart-contract-risk', 'proxy-check', 'contract-audit', 'base'], '/v1/re-audit': ['endpoint-reaudit', 'change-detection', 'security-audit', 'drift'], '/v1/contract-watch': ['contract-monitoring', 'proxy-change', 'change-detection', 'base'], '/v1/approval-watch': ['approval-monitoring', 'erc20-allowance', 'change-detection', 'base']}
+_ROUTE_TAGS = {'/v1/audit': ['x402-security-audit', 'security-audit', 'endpoint-verification', 'paywall', 'preflight'], '/v1/approval-check': ['token-approval-check', 'erc20-allowance', 'wallet-security', 'base'], '/v1/contract-check': ['smart-contract-risk', 'proxy-check', 'contract-audit', 'base'], '/v1/contract-watch': ['contract-monitoring', 'proxy-change', 'change-detection', 'base'], '/v1/approval-watch': ['approval-monitoring', 'erc20-allowance', 'change-detection', 'base']}
 
 APPROVAL_DESCRIPTION = (
     "Reads one Base wallet's risky ERC-20 token approvals: scans "
@@ -161,17 +160,6 @@ CONTRACT_DESCRIPTION = (
     "on-chain or from the explorer. It does not simulate trades and "
     "does not audit contract logic, so it cannot prove or rule out "
     "honeypot transfer rules. Handler errors unsettled."
-)
-
-REAUDIT_DESCRIPTION = (
-    "Re-audit one x402 endpoint and report ONLY what changed since "
-    "its last audit: a verdict change, observed challenge-term "
-    "changes (price, payTo, network, asset), and per-check status / "
-    "severity changes across the same eight non-destructive, unpaid "
-    "checks /v1/audit runs. Every /v1/audit call stores its result "
-    "as the baseline; with no audit on record, this call runs the "
-    "audit, stores the baseline, and answers baseline_established "
-    "with delta null. Half audit price. Handler errors unsettled."
 )
 
 CONTRACT_WATCH_DESCRIPTION = (
@@ -233,10 +221,6 @@ routes = {
         "/v1/contract-check",
         settings.contract_price_usdc, CONTRACT_DESCRIPTION, contract_extension()
     ),
-    "POST /v1/re-audit": _route_config(
-        "/v1/re-audit",
-        settings.reaudit_price_usdc, REAUDIT_DESCRIPTION, reaudit_extension()
-    ),
     "POST /v1/contract-watch": _route_config(
         "/v1/contract-watch",
         settings.contract_watch_price_usdc,
@@ -291,7 +275,6 @@ def _openapi_with_ownership_proofs():
             "/v1/audit": _pay_terms(settings.audit_price_usdc),
             "/v1/approval-check": _pay_terms(settings.approval_price_usdc),
             "/v1/contract-check": _pay_terms(settings.contract_price_usdc),
-            "/v1/re-audit": _pay_terms(settings.reaudit_price_usdc),
             "/v1/contract-watch": _pay_terms(settings.contract_watch_price_usdc),
             "/v1/approval-watch": _pay_terms(settings.approval_watch_price_usdc),
         },
@@ -367,7 +350,6 @@ _PASS_PATHS = {
     "/v1/audit",
     "/v1/approval-check",
     "/v1/contract-check",
-    "/v1/re-audit",
     "/v1/contract-watch",
     "/v1/approval-watch",
 }
@@ -386,7 +368,6 @@ PRICE_UNITS = {
     "/v1/audit": _price_units(settings.audit_price_usdc),
     "/v1/approval-check": _price_units(settings.approval_price_usdc),
     "/v1/contract-check": _price_units(settings.contract_price_usdc),
-    "/v1/re-audit": _price_units(settings.reaudit_price_usdc),
     "/v1/contract-watch": _price_units(settings.contract_watch_price_usdc),
     "/v1/approval-watch": _price_units(settings.approval_watch_price_usdc),
 }
@@ -726,7 +707,6 @@ target endpoint is probed unpaid and is never charged.</p>
   <tr><td><code>POST /v1/audit</code></td><td>$0.10</td><td>Security-audit one x402 endpoint (paid, x402)</td></tr>
   <tr><td><code>POST /v1/approval-check</code></td><td>$0.03</td><td>Risky ERC-20 approval check for one Base wallet (paid, x402)</td></tr>
   <tr><td><code>POST /v1/contract-check</code></td><td>$0.10</td><td>Proxy/ownership/source risk report for one Base contract (paid, x402)</td></tr>
-  <tr><td><code>POST /v1/re-audit</code></td><td>$0.05</td><td>Delta re-audit of one x402 endpoint — only what changed since its last audit (paid, x402)</td></tr>
   <tr><td><code>POST /v1/contract-watch</code></td><td>$0.03</td><td>Baseline/delta watch of one Base contract's proxy/owner/source signals (paid, x402)</td></tr>
   <tr><td><code>POST /v1/approval-watch</code></td><td>$0.03</td><td>Baseline/delta watch of one Base wallet's ERC-20 approvals (paid, x402)</td></tr>
   <tr><td><code>GET /quote</code></td><td>free</td><td>Prices, asset, network, pay-to wallet</td></tr>
@@ -761,7 +741,7 @@ A2A_HOW = (
     "POST /v1/audit with {\"resource_url\": \"<x402 endpoint URL>\"} — "
     "$0.10 USDC on Base via x402 v2 (exact scheme) for a read-only "
     "security audit of one endpoint. Also: /v1/approval-check ($0.03), "
-    "/v1/contract-check ($0.10), /v1/re-audit ($0.05), "
+    "/v1/contract-check ($0.10), "
     "/v1/contract-watch ($0.03), /v1/approval-watch ($0.03). Unpaid "
     "calls return the 402 payment challenge. Free: GET /quote, "
     "GET /health, GET /.well-known/agent-card.json."
@@ -845,7 +825,6 @@ async def quote():
             "/v1/audit": {"price": settings.audit_price_usdc, "purpose": "security audit of one x402 endpoint"},
             "/v1/approval-check": {"price": settings.approval_price_usdc, "purpose": "risky ERC-20 approval check for one Base wallet"},
             "/v1/contract-check": {"price": settings.contract_price_usdc, "purpose": "proxy/ownership/source risk report for one Base contract"},
-            "/v1/re-audit": {"price": settings.reaudit_price_usdc, "purpose": "delta re-audit of one x402 endpoint — only what changed since its last audit"},
             "/v1/contract-watch": {"price": settings.contract_watch_price_usdc, "purpose": "baseline/delta watch of one Base contract's proxy, owner and source-verification signals"},
             "/v1/approval-watch": {"price": settings.approval_watch_price_usdc, "purpose": "baseline/delta watch of one Base wallet's ERC-20 token approvals"},
         },
@@ -1291,9 +1270,13 @@ class ReAuditRequest(BaseModel):
     )
 
 
-@app.post("/v1/re-audit")
 async def re_audit(req: ReAuditRequest):
-    """Paid endpoint — unreachable until the x402 middleware verifies payment."""
+    """HIDDEN handler (route prune 2026-12-11): off sale and every
+    discovery surface, deliberately NOT routed — no paywall config
+    exists for it, so routing it would serve it free. The engine
+    (app/deltawatch.py) and the audit baselines /v1/audit keeps
+    writing are retained, so restoring the product is re-adding the
+    RouteConfig, price and decorator."""
     endpoint_url = req.endpoint_url.strip()
     try:
         result = await run_reaudit(
@@ -1445,8 +1428,6 @@ A2A_SKILLS = {
                        "model": ApprovalCheckRequest, "handler": approval_check},
     "contract-check": {"route": "/v1/contract-check", "price": settings.contract_price_usdc,
                        "model": ContractCheckRequest, "handler": contract_check},
-    "re-audit": {"route": "/v1/re-audit", "price": settings.reaudit_price_usdc,
-                 "model": ReAuditRequest, "handler": re_audit},
     "contract-watch": {"route": "/v1/contract-watch", "price": settings.contract_watch_price_usdc,
                        "model": ContractWatchRequest, "handler": contract_watch},
     "approval-watch": {"route": "/v1/approval-watch", "price": settings.approval_watch_price_usdc,

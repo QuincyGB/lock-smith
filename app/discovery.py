@@ -442,9 +442,10 @@ CONTRACT_OUTPUT_EXAMPLE = {
 
 
 # --- delta / watch routes (Next-20 items 6-8, 2026-12-05) --------------------
-# POST /v1/re-audit ($0.05), POST /v1/contract-watch ($0.03) and
-# POST /v1/approval-watch ($0.03): repeat-buyer delta shapes of the
-# three routes above. The examples are SCHEMA EXAMPLES like the
+# POST /v1/contract-watch ($0.03) and POST /v1/approval-watch
+# ($0.03): repeat-buyer delta shapes. The REAUDIT_* schemas below are
+# retained for the hidden re-audit handler (off sale/discovery
+# 2026-12-11) and are not served on any surface. The examples are SCHEMA EXAMPLES like the
 # due-diligence pair — shapes with fixture values, not recorded
 # results (labelled as such in the free samples).
 
@@ -808,7 +809,7 @@ def fleet_pass_extension(price_units: int, price_display: str) -> dict:
     """Fleet Pass value line for the 402 challenge (Next-20 item 13).
 
     Fleet Pass is a prepaid USDC balance sold by StallRow
-    (POST /v1/fleet-pass $5 / /v1/fleet-pass-20 $20, 90-day expiry)
+    (POST /v1/fleet-pass $5, 90-day expiry)
     that spends at list price on every per-call route across all
     five fleet stalls, debited per call from the pass balance when
     the buyer presents the pass id in the x-fleet-pass header. The
@@ -817,14 +818,12 @@ def fleet_pass_extension(price_units: int, price_display: str) -> dict:
     than in resource.description, which CDP caps at 500 chars.
     """
     calls_5 = 5_000_000 // price_units if price_units else 0
-    calls_20 = 20_000_000 // price_units if price_units else 0
     line = (
         "Fleet Pass: this call is free with a Fleet Pass \u2014 $5 of "
         "prepaid credit (StallRow POST /v1/fleet-pass, 90-day expiry) "
         "spends at list price on every per-call route across all five "
         f"fleet stalls; at this route's {price_display} list price a "
-        f"$5 pass covers {calls_5} calls and a $20 pass covers "
-        f"{calls_20}. Present the pass id in the x-fleet-pass header "
+        f"$5 pass covers {calls_5} calls. Present the pass id in the x-fleet-pass header "
         "instead of paying per call."
     )
     return {
@@ -834,7 +833,6 @@ def fleet_pass_extension(price_units: int, price_display: str) -> dict:
             "buy": "POST https://stall-row-production.up.railway.app/v1/fleet-pass",
             "pass_price_usd": "5.00",
             "pass_credit_usd": "5.00",
-            "working_pass_price_usd": "20.00",
             "expiry_days": 90,
             "debit": "list price per call, from pass balance",
             "header": "x-fleet-pass",
@@ -926,8 +924,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
             "reads one Base wallet's risky ERC-20 approvals. "
             f"POST /v1/contract-check ({settings.contract_price_usdc}) "
             "reports a Base contract's proxy/ownership signals. "
-            "Repeat-buyer deltas: /v1/re-audit "
-            f"({settings.reaudit_price_usdc}), /v1/contract-watch "
+            "Repeat-buyer deltas: /v1/contract-watch "
             f"({settings.contract_watch_price_usdc}), /v1/approval-watch "
             f"({settings.approval_watch_price_usdc}) — baseline first, "
             "then only changes."
@@ -1025,33 +1022,6 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
                 },
             },
             {
-                "resource": f"{base_url}/v1/re-audit",
-                "method": "POST",
-                "price": settings.reaudit_price_usdc,
-                "scheme": "exact",
-                "mimeType": "application/json",
-                "description": (
-                    "Re-audit one x402 endpoint and report ONLY what "
-                    "changed since its last audit: verdict change, "
-                    "observed challenge-term changes (price, payTo, "
-                    "network, asset), and per-check status/severity "
-                    "changes across the same eight checks /v1/audit "
-                    "runs. The baseline is the stored snapshot of the "
-                    "prior audit; with no audit on record this call "
-                    "runs the audit, stores the baseline, and says so."
-                ),
-                "tags": ["endpoint-reaudit", "change-detection", "security-audit", "drift"],
-                "accepts": accepts(settings.reaudit_price_usdc),
-                "inputSchema": {
-                    **REAUDIT_INPUT_SCHEMA,
-                    "example": REAUDIT_INPUT_EXAMPLE,
-                },
-                "outputSchema": {
-                    **REAUDIT_OUTPUT_SCHEMA,
-                    "example": REAUDIT_OUTPUT_EXAMPLE,
-                },
-            },
-            {
                 "resource": f"{base_url}/v1/contract-watch",
                 "method": "POST",
                 "price": settings.contract_watch_price_usdc,
@@ -1125,8 +1095,7 @@ def x402_manifest(settings: Settings, base_url: str) -> dict:
 # same payTo — so the card can never drift from the discovery doc the
 # directories already read. Skills mirror the priced routes; the
 # services[] entries carry each route's endpoint + atomic amount in
-# the shape card verifiers (including the fleet's own
-# /v1/agent-card-verify on StallRow) read. No capability is claimed
+# the shape card verifiers read. No capability is claimed
 # that the service does not have: no streaming, no A2A task push
 # notifications.
 
@@ -1200,7 +1169,6 @@ _CARD_INPUT_EXAMPLES = {
     "/v1/audit": AUDIT_COMPACT_INPUT_EXAMPLE,
     "/v1/approval-check": APPROVAL_INPUT_EXAMPLE,
     "/v1/contract-check": CONTRACT_INPUT_EXAMPLE,
-    "/v1/re-audit": REAUDIT_INPUT_EXAMPLE,
     "/v1/contract-watch": CONTRACT_WATCH_INPUT_EXAMPLE,
     "/v1/approval-watch": APPROVAL_WATCH_INPUT_EXAMPLE,
 }
@@ -1350,17 +1318,6 @@ out honeypot transfer logic.
 
 ## Delta / watch routes (repeat buyers)
 
-`POST {base_url}/v1/re-audit` — {settings.reaudit_price_usdc} USDC
-on Base. Body: `{{"endpoint_url": "https://..."}}`. Runs the same
-eight-check audit as `/v1/audit` and returns ONLY what changed
-since that endpoint's last audit: a verdict change, observed
-challenge-term changes (price, payTo, network, asset), and
-per-check status/severity changes. Every `/v1/audit` and
-`/v1/re-audit` call stores its result as the baseline for the
-next one; with no audit on record, a re-audit runs the audit,
-stores the baseline, and answers `status: "baseline_established"`
-with `delta: null`.
-
 `POST {base_url}/v1/contract-watch` — {settings.contract_watch_price_usdc}
 USDC on Base. Body: `{{"contract_address": "0x..."}}`. Watches the
 mutable risk fields `/v1/contract-check` reads (EIP-1967 proxy
@@ -1378,7 +1335,7 @@ NEW or CHANGED approvals since the baseline, plus approvals that
 no longer appear in the current scan (the scan is window-bounded —
 absence is not proof of revocation, and the response says so).
 
-Every paid response (all six routes) carries `next_check` (one
+Every paid response (all five routes) carries `next_check` (one
 suggested follow-up route with its price) and `evidence`
 (`settlement_tx` when a settlement receipt exists, the sha256
 `input_hash` of the canonical request input, and the delivery
@@ -1420,7 +1377,6 @@ def llms_txt(settings: Settings, base_url: str) -> str:
 - POST {base_url}/v1/audit ({settings.audit_price_usdc} USDC on Base, x402 v2): audit one endpoint URL {{"endpoint_url": "..."}}. Optional "mode": "compact" returns the same audit with headline pass summaries (findings keep full detail).
 - POST {base_url}/v1/approval-check ({settings.approval_price_usdc} USDC on Base, x402 v2): check one wallet's risky ERC-20 approvals {{"wallet_address": "0x..."}} — Approval events over a stated recent block window (default 50,000 blocks) + current allowance reads; unlimited allowances and EOAs/unverified spenders flagged; pre-window approvals are not enumerated.
 - POST {base_url}/v1/contract-check ({settings.contract_price_usdc} USDC on Base, x402 v2): structural risk report for one contract {{"contract_address": "0x..."}} — EIP-1967 proxy slots, owner presence, Blockscout source verification, contract age. Every paid response carries next_check + evidence (settlement_tx / input_hash / timestamp).
-- POST {base_url}/v1/re-audit ({settings.reaudit_price_usdc} USDC on Base, x402 v2): re-audit one endpoint {{"endpoint_url": "..."}} and report ONLY what changed since its last audit (verdict, observed challenge terms, per-check status/severity). Every /v1/audit call stores the baseline; with no audit on record the re-audit stores one and answers status=baseline_established.
 - POST {base_url}/v1/contract-watch ({settings.contract_watch_price_usdc} USDC on Base, x402 v2): watch one contract {{"contract_address": "0x..."}} — first call baselines its proxy implementation/admin/beacon, owner and source-verification signals; later calls return only the deltas.
 - POST {base_url}/v1/approval-watch ({settings.approval_watch_price_usdc} USDC on Base, x402 v2): watch one wallet's approvals {{"wallet_address": "0x..."}} — first call baselines its live ERC-20 approvals; later calls return only new or changed approvals since the baseline (window-bounded scan; absence from a later scan is not proof of revocation).
 - GET {base_url}/quote: free price quote.

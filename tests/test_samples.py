@@ -41,14 +41,12 @@ from app.discovery import (
     AUDIT_OUTPUT_SCHEMA,
     CONTRACT_OUTPUT_SCHEMA,
     CONTRACT_WATCH_OUTPUT_SCHEMA,
-    REAUDIT_OUTPUT_SCHEMA,
 )
 
 PRICED_ROUTES = {
     "/v1/audit",
     "/v1/approval-check",
     "/v1/contract-check",
-    "/v1/re-audit",
     "/v1/contract-watch",
     "/v1/approval-watch",
 }
@@ -56,7 +54,6 @@ SCHEMA_PROPS = {
     "/v1/audit": set(AUDIT_OUTPUT_SCHEMA.get("properties") or {}),
     "/v1/approval-check": set(APPROVAL_OUTPUT_SCHEMA.get("properties") or {}),
     "/v1/contract-check": set(CONTRACT_OUTPUT_SCHEMA.get("properties") or {}),
-    "/v1/re-audit": set(REAUDIT_OUTPUT_SCHEMA.get("properties") or {}),
     "/v1/contract-watch": set(CONTRACT_WATCH_OUTPUT_SCHEMA.get("properties") or {}),
     "/v1/approval-watch": set(APPROVAL_WATCH_OUTPUT_SCHEMA.get("properties") or {}),
 }

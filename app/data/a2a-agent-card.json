@@ -18,7 +18,7 @@
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "LockSmith sells read-only checking for the agent economy — automated security checks, not a penetration test. POST /v1/audit ($0.10) runs eight non-destructive, unpaid probes against one x402 endpoint. POST /v1/approval-check ($0.03) reads one Base wallet's risky ERC-20 approvals. POST /v1/contract-check ($0.10) reports a Base contract's proxy/ownership signals. Repeat-buyer deltas: /v1/re-audit ($0.05), /v1/contract-watch ($0.03), /v1/approval-watch ($0.03) — baseline first, then only changes.",
+  "description": "LockSmith sells read-only checking for the agent economy \u2014 automated security checks, not a penetration test. POST /v1/audit ($0.10) runs eight non-destructive, unpaid probes against one x402 endpoint. POST /v1/approval-check ($0.03) reads one Base wallet's risky ERC-20 approvals. POST /v1/contract-check ($0.10) reports a Base contract's proxy/ownership signals. Repeat-buyer deltas: /v1/contract-watch ($0.03), /v1/approval-watch ($0.03) \u2014 baseline first, then only changes.",
   "discovery_bundle": "https://lock-smith-production.up.railway.app/.well-known/verdict-row.json",
   "documentationUrl": "https://lock-smith-production.up.railway.app/llms.txt",
   "name": "LockSmith",
@@ -43,11 +43,6 @@
       "amount": "100000",
       "endpoint": "https://lock-smith.verdictrow.com/v1/contract-check",
       "name": "/v1/contract-check"
-    },
-    {
-      "amount": "50000",
-      "endpoint": "https://lock-smith.verdictrow.com/v1/re-audit",
-      "name": "/v1/re-audit"
     },
     {
       "amount": "30000",
@@ -150,36 +145,7 @@
       "url": "https://lock-smith.verdictrow.com/v1/contract-check"
     },
     {
-      "description": "Re-audit one x402 endpoint and report ONLY what changed since its last audit: verdict change, observed challenge-term changes (price, payTo, network, asset), and per-check status/severity changes across the same eight checks /v1/audit runs. The baseline is the stored snapshot of the prior audit; with no audit on record this call runs the audit, stores the baseline, and says so.",
-      "id": "v1-re-audit",
-      "inputModes": [
-        "application/json"
-      ],
-      "method": "POST",
-      "name": "Re Audit",
-      "outputModes": [
-        "application/json"
-      ],
-      "price": {
-        "amount_units": "50000",
-        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-        "display": "$0.05",
-        "network": "eip155:8453",
-        "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
-        "protocol": "x402",
-        "scheme": "exact",
-        "usd": "0.05"
-      },
-      "tags": [
-        "endpoint-reaudit",
-        "change-detection",
-        "security-audit",
-        "drift"
-      ],
-      "url": "https://lock-smith.verdictrow.com/v1/re-audit"
-    },
-    {
-      "description": "Watch one Base contract's mutable risk fields: EIP-1967 proxy implementation/admin/beacon, owner(), and Blockscout source-verification status — the signals /v1/contract-check reads. First call stores the baseline snapshot and says so; later calls return only the deltas (implementation / admin / beacon / owner / verification changes) against it.",
+      "description": "Watch one Base contract's mutable risk fields: EIP-1967 proxy implementation/admin/beacon, owner(), and Blockscout source-verification status \u2014 the signals /v1/contract-check reads. First call stores the baseline snapshot and says so; later calls return only the deltas (implementation / admin / beacon / owner / verification changes) against it.",
       "id": "v1-contract-watch",
       "inputModes": [
         "application/json"

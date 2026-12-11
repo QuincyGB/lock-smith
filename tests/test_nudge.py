@@ -132,10 +132,9 @@ def test_manifest_publishes_inbox_and_route_count_holds(client):
     assert ext["spec"].endswith("nudge-inbox.md")
     paid = [r for r in body["resources"] if r["method"] == "POST"]
     # Inbound mail is free and adds no priced route: the count is
-    # exactly the stall's priced routes (6 since the Next-20 build
-    # added /v1/re-audit + /v1/contract-watch + /v1/approval-watch,
-    # 2026-12-05; 3 before that since the W2 build, 2026-11-22).
-    assert len(paid) == 6
+    # exactly the stall's priced routes (5 since the 2026-12-11
+    # route prune hid re-audit).
+    assert len(paid) == 5
     assert paid[0]["resource"].endswith("/v1/audit")
     assert not any("nudge" in r["resource"] for r in body["resources"])
     assert "POST /v1/nudge" not in main.routes

@@ -18,21 +18,19 @@ from app.discovery import agent_card
 
 A2A_X402_URI = "https://github.com/google-a2a/a2a-x402/v0.1"
 
-# path -> (amount units, calls covered by a $5 pass, by a $20 pass)
+# path -> (amount units, calls covered by a $5 pass)
 ROUTES = {
-    "/v1/audit": ("100000", 50, 200),
-    "/v1/approval-check": ("30000", 166, 666),
-    "/v1/contract-check": ("100000", 50, 200),
-    "/v1/re-audit": ("50000", 100, 400),
-    "/v1/contract-watch": ("30000", 166, 666),
-    "/v1/approval-watch": ("30000", 166, 666),
+    "/v1/audit": ("100000", 50),
+    "/v1/approval-check": ("30000", 166),
+    "/v1/contract-check": ("100000", 50),
+    "/v1/contract-watch": ("30000", 166),
+    "/v1/approval-watch": ("30000", 166),
 }
 
 PAYLOADS = {
     "/v1/audit": {"resource_url": "https://x.example/v1/y"},
     "/v1/approval-check": {"address": "0x0000000000000000000000000000000000000001"},
     "/v1/contract-check": {"address": "0x0000000000000000000000000000000000000001"},
-    "/v1/re-audit": {"resource_url": "https://x.example/v1/y"},
     "/v1/contract-watch": {"address": "0x0000000000000000000000000000000000000001"},
     "/v1/approval-watch": {"address": "0x0000000000000000000000000000000000000001"},
 }
@@ -40,7 +38,7 @@ PAYLOADS = {
 
 def test_all_challenges_carry_fleet_pass_math():
     client = TestClient(main.app, raise_server_exceptions=False)
-    for path, (amount, calls5, calls20) in ROUTES.items():
+    for path, (amount, calls5) in ROUTES.items():
         r = client.post(path, json=PAYLOADS[path])
         assert r.status_code == 402, (path, r.text)
         header = r.headers.get("payment-required")
@@ -50,7 +48,7 @@ def test_all_challenges_carry_fleet_pass_math():
         info = ch["extensions"]["fleet-pass"]["info"]
         line = info["description"]
         assert f"{calls5} calls" in line, (path, line)
-        assert str(calls20) in line, (path, line)
+        assert "$20" not in line, (path, line)
         assert "90-day" in line and "x-fleet-pass" in line
         assert ch["accepts"][0]["amount"] == amount, path
         assert len(ch["resource"]["description"]) <= 500, path

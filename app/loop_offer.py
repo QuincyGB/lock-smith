@@ -9,7 +9,7 @@ on StallRow (the pass/recheck ledger), so the terms below MIRROR
 the constants that enforce them there — stall-row
 app/services/recheck.py (PACK_CREDITS 250, PACK_PRICE_UNITS
 100_000, PACK_TTL_DAYS 90) and app/services/fleetpass.py
-(PASS_PRICE_UNITS 5_000_000, PASS_V2_PRICE_UNITS 20_000_000,
+(PASS_PRICE_UNITS 5_000_000,
 PASS_TTL_DAYS 90) and stall-row config PRICE_UNITS for /v1/recheck
 (5_000) — the same mirror discipline as the sibling stalls'
 app/loop_offer.py (RouteVerdict, ListSmith) and this stall's
@@ -39,7 +39,6 @@ RECHECK_PACK_PRICE_USD = 0.10
 RECHECK_PACK_TTL_DAYS = 90
 RECHECK_SINGLE_PRICE_USD = 0.005
 FLEET_PASS_PRICE_USD = 5.00
-FLEET_PASS_20_PRICE_USD = 20.00
 FLEET_PASS_TTL_DAYS = 90
 
 # This stall's own route price, mirroring app/config.py's default.
@@ -59,7 +58,7 @@ def loop_offer() -> dict:
             "webhook when it changes."
         ),
         "discovery": "/.well-known/verdict-row.json",
-        "next_call": {"route": "/v1/re-audit", "method": "POST", "price_usd": 0.05, "when": "after fixing audit findings, or on a schedule, to see only what changed; contract/approval targets can use the watch subscription below"},
+        "next_call": {"route": "/v1/audit", "method": "POST", "price_usd": 0.10, "when": "after fixing audit findings, to verify the endpoint end to end"},
         "offers": [
             {
                 "id": "fleet_pass",
@@ -74,23 +73,6 @@ def loop_offer() -> dict:
                      "service's /v1/audit at $0.10. Present the pass "
                     "id in the X-Fleet-Pass header and calls debit "
                     "the balance instead of settling per call."
-                ),
-                "terms": {
-                    "ttl_days": FLEET_PASS_TTL_DAYS,
-                    "balance_route": "/v1/fleet-pass/balance",
-                    "ledger": ledger,
-                },
-            },
-            {
-                "id": "fleet_pass_20",
-                "route": "/v1/fleet-pass-20",
-                "url": f"{ledger}/v1/fleet-pass-20",
-                "method": "POST",
-                "price_usd": FLEET_PASS_20_PRICE_USD,
-                "what_it_is": (
-                    "The $20 Fleet Pass: the same prepaid balance "
-                    "ledger and terms as /v1/fleet-pass, sized as a "
-                    "framework working balance."
                 ),
                 "terms": {
                     "ttl_days": FLEET_PASS_TTL_DAYS,
@@ -146,15 +128,6 @@ def loop_offer() -> dict:
                     "deliveries_debited": False,
                     "ledger": ledger,
                 },
-            },
-            {
-                "id": "watch_subscription",
-                "route": "/v1/watch-subscription",
-                "url": f"{ledger}/v1/watch-subscription",
-                "method": "POST",
-                "price_usd": 0.30,
-                "what_it_is": "10 recurring checks of one contract or approval target, prepaid; only a CHANGED check is delivered (webhook plus free poll). 90-day expiry.",
-                "terms": {"checks": 10, "kinds": ["contract", "approval", "verdict"], "ledger": ledger},
             },
             {
                 "id": "recheck_feed",

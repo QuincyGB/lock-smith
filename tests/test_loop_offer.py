@@ -24,9 +24,8 @@ def test_block_terms_match_stallrow_enforcement():
     assert fpass["terms"]["ttl_days"] == 90
     assert "$0.10" in fpass["what_it_is"]  # this stall's audit price
 
-    fpass20 = offers["fleet_pass_20"]
-    assert fpass20["url"] == f"{LEDGER_URL}/v1/fleet-pass-20"
-    assert fpass20["price_usd"] == 20.0
+    assert "fleet_pass_20" not in offers
+    assert "watch_subscription" not in offers
 
     pack = offers["recheck_pack"]
     assert pack["url"] == f"{LEDGER_URL}/v1/recheck/pack"

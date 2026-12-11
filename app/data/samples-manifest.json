@@ -44,14 +44,6 @@
       "target": "POST /v1/contract-watch on this stall (fleet's own service as subject)",
       "recorded_at": null,
       "pulled_from": "app/discovery.py output example for this route (schema-validated)"
-    },
-    {
-      "route": "/v1/re-audit",
-      "slug": "re-audit",
-      "source": "schema-example",
-      "target": "https://token-verdict-production.up.railway.app/v1/verdict",
-      "recorded_at": null,
-      "pulled_from": "app/discovery.py output example for this route (schema-validated)"
     }
   ]
 }
