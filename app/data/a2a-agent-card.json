@@ -18,7 +18,7 @@
   "defaultOutputModes": [
     "application/json"
   ],
-  "description": "LockSmith sells read-only checking for the agent economy \u2014 automated security checks, not a penetration test. POST /v1/audit ($0.10) runs eight non-destructive, unpaid probes against one x402 endpoint. POST /v1/approval-check ($0.03) reads one Base wallet's risky ERC-20 approvals. POST /v1/contract-check ($0.10) reports a Base contract's proxy/ownership signals. Repeat-buyer deltas: /v1/contract-watch ($0.03), /v1/approval-watch ($0.03) \u2014 baseline first, then only changes.",
+  "description": "LockSmith sells read-only checking for the agent economy — automated security checks, not a penetration test. POST /v1/audit ($0.10) runs eight non-destructive, unpaid probes against one x402 endpoint. POST /v1/approval-check ($0.03) reads one Base wallet's risky ERC-20 approvals. POST /v1/contract-check ($0.10) reports a Base contract's proxy/ownership signals. Repeat-buyer deltas: /v1/contract-watch ($0.03), /v1/approval-watch ($0.03) — baseline first, then only changes.",
   "discovery_bundle": "https://lock-smith-production.up.railway.app/.well-known/verdict-row.json",
   "documentationUrl": "https://lock-smith-production.up.railway.app/llms.txt",
   "name": "LockSmith",
@@ -57,7 +57,7 @@
   ],
   "skills": [
     {
-      "description": "Security-audit one x402 endpoint: eight automated, non-destructive, unpaid checks (paywall, challenge sanity, garbage/forged payment rejection, exposure surface, error hygiene, body cap, discovery consistency) with a SECURE / FINDINGS / EXPOSED verdict and a fix note per finding. Automated security checks, not a penetration test.",
+      "description": "Security-audit one x402 endpoint: eight automated, non-destructive, unpaid checks (paywall, challenge sanity, garbage/forged payment rejection, exposure surface, error hygiene, body cap, discovery consistency) with a SECURE / FINDINGS / EXPOSED verdict and a fix note per finding. Automated security checks, not a penetration test. Handler errors unsettled.",
       "id": "v1-audit",
       "inputModes": [
         "application/json"
@@ -87,7 +87,7 @@
       "url": "https://lock-smith.verdictrow.com/v1/audit"
     },
     {
-      "description": "Read one Base wallet's risky ERC-20 token approvals: Approval events scanned over a stated recent block window, current allowances read on-chain, unlimited allowances and allowances to EOAs or unverified spender contracts flagged, with a plain risk summary and the coverage limits stated in every response.",
+      "description": "Read one Base wallet's risky ERC-20 token approvals: Approval events scanned over a stated recent block window, current allowances read on-chain, unlimited allowances and allowances to EOAs or unverified spender contracts flagged, with a plain risk summary and the coverage limits stated in every response. Handler errors unsettled.",
       "id": "v1-approval-check",
       "inputModes": [
         "application/json"
@@ -116,7 +116,7 @@
       "url": "https://lock-smith.verdictrow.com/v1/approval-check"
     },
     {
-      "description": "Structural risk report for one Base contract: EIP-1967 proxy implementation/admin/beacon slots, owner presence, Blockscout source-verification status, and contract age, with a plain risk summary. Reports only signals actually read on-chain or from the explorer; it does not simulate trades or audit contract logic.",
+      "description": "Structural risk report for one Base contract: EIP-1967 proxy implementation/admin/beacon slots, owner presence, Blockscout source-verification status, and contract age, with a plain risk summary. Reports only signals actually read on-chain or from the explorer; it does not simulate trades or audit contract logic. Handler errors unsettled.",
       "id": "v1-contract-check",
       "inputModes": [
         "application/json"
@@ -145,7 +145,7 @@
       "url": "https://lock-smith.verdictrow.com/v1/contract-check"
     },
     {
-      "description": "Watch one Base contract's mutable risk fields: EIP-1967 proxy implementation/admin/beacon, owner(), and Blockscout source-verification status \u2014 the signals /v1/contract-check reads. First call stores the baseline snapshot and says so; later calls return only the deltas (implementation / admin / beacon / owner / verification changes) against it.",
+      "description": "Watch one Base contract's mutable risk fields: EIP-1967 proxy implementation/admin/beacon, owner(), and Blockscout source-verification status — the signals /v1/contract-check reads. First call stores the baseline snapshot and says so; later calls return only the deltas (implementation / admin / beacon / owner / verification changes) against it. Handler errors unsettled.",
       "id": "v1-contract-watch",
       "inputModes": [
         "application/json"
@@ -174,7 +174,7 @@
       "url": "https://lock-smith.verdictrow.com/v1/contract-watch"
     },
     {
-      "description": "Watch one Base wallet's ERC-20 token approvals: the /v1/approval-check scan (Approval events over a stated recent block window + current allowance reads) with a stored baseline. First call stores the baseline and says so; later calls return only NEW or CHANGED approvals since it, plus approvals that no longer appear in the scan.",
+      "description": "Watch one Base wallet's ERC-20 token approvals: the /v1/approval-check scan (Approval events over a stated recent block window + current allowance reads) with a stored baseline. First call stores the baseline and says so; later calls return only NEW or CHANGED approvals since it, plus approvals that no longer appear in the scan. Handler errors unsettled.",
       "id": "v1-approval-watch",
       "inputModes": [
         "application/json"

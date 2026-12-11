@@ -3,7 +3,7 @@
   "change_policy": {
     "statement": "Prices and output schemas recorded here change only under a new signed manifest version, published before or with the change taking effect; changes are also announced in the fleet's public change record as they land. A served route whose price or schema fingerprint disagrees with the latest signed manifest is a defect — report it to patrol@verdictrow.com."
   },
-  "issued_at": "2026-12-10T18:19:05Z",
+  "issued_at": "2026-12-11T22:16:16Z",
   "manifest": "verdict-row-stability/v1",
   "pay_to": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
   "routes": [
@@ -55,21 +55,6 @@
     {
       "accepts": [
         {
-          "amount": "50000",
-          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-          "maxTimeoutSeconds": 300,
-          "network": "eip155:8453",
-          "payTo": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
-          "scheme": "exact"
-        }
-      ],
-      "method": "POST",
-      "resource": "https://lock-smith.verdictrow.com/v1/re-audit",
-      "schema_fingerprint": "sha256:d3a8eb7d0fe7e6c79e555ecd89cf7b738b05eac577980de1972653fd69a7345f"
-    },
-    {
-      "accepts": [
-        {
           "amount": "30000",
           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
           "maxTimeoutSeconds": 300,
@@ -104,8 +89,8 @@
       "schema_fingerprint": "sha256:06334c74179fe04003e14ffd129c8518b8c3380bfea5e3d1308f4f4888c8f6e2"
     }
   ],
-  "signature": "0xa839fedffb2e0d53e8622535d686665eec1ebb11057ebc8c683adbd54af6d4b242cc8a31949be0dd22b988a0c20a203ae59ce372091f94368dcbcbb7e723b8191b",
+  "signature": "0x66e0b4a7b2c55a9916217e463cc9143dae6c1565e35d7341fbf0ec8951d505fd714b09a03bbf3a0e754c1fe6564d0e520933ac4f481657d61e0412c09f301cfd1b",
   "signer": "0xa4f183a6799F0310FcCC545B07F2DcC960223de2",
   "stall": "lock-smith",
-  "version": "2026-12-10.1"
+  "version": "2026-12-11.1"
 }
