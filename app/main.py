@@ -135,7 +135,7 @@ AUDIT_DESCRIPTION = (
     "exposure surface, error hygiene, body-size cap, discovery consistency. "
     "Returns SECURE / FINDINGS / EXPOSED with a fix note per finding. Use "
     "this when you operate an x402 route and want its locks checked the "
-    "way an attacker would rattle them."
+    "way an attacker would rattle them. Handler errors unsettled."
 )
 
 # Task-word tags per route, at most five (CDP was observed keeping the first five).
@@ -143,14 +143,14 @@ _ROUTE_TAGS = {'/v1/audit': ['x402-security-audit', 'security-audit', 'endpoint-
 
 APPROVAL_DESCRIPTION = (
     "Reads one Base wallet's risky ERC-20 token approvals: scans "
-    "Approval events over a stated recent block window (default "
+    "Approval events over a recent block window (default "
     "50,000 blocks), reads the current allowance for each pair found, "
-    "and flags unlimited allowances and allowances to EOAs or "
+    "and flags unlimited/EOA allowances or "
     "spender contracts whose source is not verified on Blockscout. "
     "Returns per-approval risk flags, counts, and a plain summary. "
     "Read-only. Approvals granted before the window with no "
     "in-window event are not enumerated — the response states its "
-    "coverage."
+    "coverage. Handler errors unsettled."
 )
 
 CONTRACT_DESCRIPTION = (
@@ -160,7 +160,7 @@ CONTRACT_DESCRIPTION = (
     "summary. Read-only: it reports only signals actually read "
     "on-chain or from the explorer. It does not simulate trades and "
     "does not audit contract logic, so it cannot prove or rule out "
-    "honeypot transfer rules."
+    "honeypot transfer rules. Handler errors unsettled."
 )
 
 REAUDIT_DESCRIPTION = (
@@ -171,7 +171,7 @@ REAUDIT_DESCRIPTION = (
     "checks /v1/audit runs. Every /v1/audit call stores its result "
     "as the baseline; with no audit on record, this call runs the "
     "audit, stores the baseline, and answers baseline_established "
-    "with delta null. Half the price of a full audit."
+    "with delta null. Half audit price. Handler errors unsettled."
 )
 
 CONTRACT_WATCH_DESCRIPTION = (
@@ -181,7 +181,7 @@ CONTRACT_WATCH_DESCRIPTION = (
     "reads. First call stores a baseline snapshot and answers "
     "baseline_established; later calls return only the deltas "
     "(implementation, admin, beacon, owner, verification changes) "
-    "against the stored baseline. Read-only."
+    "against the stored baseline. Read-only. Handler errors unsettled."
 )
 
 APPROVAL_WATCH_DESCRIPTION = (
@@ -192,7 +192,7 @@ APPROVAL_WATCH_DESCRIPTION = (
     "answers baseline_established; later calls return only NEW or "
     "CHANGED approvals since the baseline, plus approvals that no "
     "longer appear in the scan. Read-only; the scan is "
-    "window-bounded, so absence is not proof of revocation."
+    "window-bounded, so absence is not proof of revocation. Handler errors unsettled."
 )
 
 
