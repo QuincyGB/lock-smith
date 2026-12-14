@@ -46,10 +46,23 @@ def test_all_challenges_carry_fleet_pass_math():
         ch = json.loads(base64.b64decode(header))
         assert r.json() == ch, f"{path}: body must mirror header"
         info = ch["extensions"]["fleet-pass"]["info"]
-        line = info["description"]
-        assert f"{calls5} calls" in line, (path, line)
-        assert "$20" not in line, (path, line)
-        assert "90-day" in line and "x-fleet-pass" in line
+        if path in {"/v1/approval-check", "/v1/approval-watch", "/v1/audit"}:
+            # B compact challenge-only (2026-12-14 header budget)
+            assert info == {
+                "product": "Fleet Pass",
+                "buy": "POST https://stall-row-production.up.railway.app/v1/fleet-pass",
+                "pass_price_usd": "5.00",
+                "header": "x-fleet-pass",
+            }, path
+        else:
+            line = info["description"]
+            assert f"{calls5} calls" in line, (path, line)
+            assert "$20" not in line, (path, line)
+            assert "90-day" in line and "x-fleet-pass" in line
+        # Default aiohttp rejects header lines over 8,190 bytes.
+        assert len(header) <= 7_500, (path, len(header))
+        bazaar = ch["extensions"]["bazaar"]
+        assert bazaar["schema"]["properties"]["output"]["properties"]["example"] == {"type": "object"}
         assert ch["accepts"][0]["amount"] == amount, path
         assert len(ch["resource"]["description"]) <= 500, path
 

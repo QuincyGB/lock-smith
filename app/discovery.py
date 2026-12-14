@@ -11,6 +11,7 @@ stays under the 500-char CDP limit — all pinned by tests.
 
 from __future__ import annotations
 
+import copy
 import json
 
 from .audit import compactify
@@ -758,6 +759,43 @@ APPROVAL_WATCH_OUTPUT_EXAMPLE = {
 }
 
 
+def _challenge_capped_schema(schema: dict, max_property_levels: int = 2) -> dict:
+    """C2 challenge-only schema (2026-12-14 header budget): nested
+    description strings stripped and schema nesting capped at two
+    property levels. Top-level names, types and required survive,
+    the example stays full, and the full constant remains in the
+    manifest/OpenAPI and other discovery surfaces."""
+    def strip(node):
+        if isinstance(node, dict):
+            return {k: strip(v) for k, v in node.items()
+                    if not (k == "description" and isinstance(v, str))}
+        if isinstance(node, list):
+            return [strip(v) for v in node]
+        return copy.deepcopy(node)
+
+    def walk(node, level):
+        if not isinstance(node, dict):
+            return node
+        capped = level >= max_property_levels and "properties" in node
+        out = {}
+        for key, value in node.items():
+            if key == "properties":
+                if level >= max_property_levels:
+                    continue
+                out[key] = {n: walk(v, level + 1) for n, v in value.items()}
+            elif key == "required" and capped:
+                continue
+            elif key == "items" and isinstance(value, dict):
+                out[key] = walk(value, level + 1)
+            elif isinstance(value, dict):
+                out[key] = walk(value, level)
+            else:
+                out[key] = copy.deepcopy(value)
+        return out
+
+    return walk(strip(schema), 0)
+
+
 def reaudit_extension() -> dict:
     return bazaar_extension(
         REAUDIT_INPUT_SCHEMA, REAUDIT_OUTPUT_SCHEMA,
@@ -781,7 +819,8 @@ def approval_watch_extension() -> dict:
 
 def approval_extension() -> dict:
     return bazaar_extension(
-        APPROVAL_INPUT_SCHEMA, APPROVAL_OUTPUT_SCHEMA,
+        APPROVAL_INPUT_SCHEMA,
+        _challenge_capped_schema(APPROVAL_OUTPUT_SCHEMA),
         APPROVAL_INPUT_EXAMPLE, APPROVAL_OUTPUT_EXAMPLE,
     )
 
@@ -805,7 +844,8 @@ A2A_X402_EXTENSION = {
 }
 
 
-def fleet_pass_extension(price_units: int, price_display: str) -> dict:
+def fleet_pass_extension(price_units: int, price_display: str,
+                         compact: bool = False) -> dict:
     """Fleet Pass value line for the 402 challenge (Next-20 item 13).
 
     Fleet Pass is a prepaid USDC balance sold by StallRow
@@ -817,6 +857,15 @@ def fleet_pass_extension(price_units: int, price_display: str) -> dict:
     extensions map is the protocol's extensibility point) rather
     than in resource.description, which CDP caps at 500 chars.
     """
+    if compact:
+        # B, challenge-only header budget: pass stays discoverable
+        # and usable without long prose; full terms on StallRow.
+        return {"info": {
+            "product": "Fleet Pass",
+            "buy": "POST https://stall-row-production.up.railway.app/v1/fleet-pass",
+            "pass_price_usd": "5.00",
+            "header": "x-fleet-pass",
+        }}
     calls_5 = 5_000_000 // price_units if price_units else 0
     line = (
         "Fleet Pass: this call is free with a Fleet Pass \u2014 $5 of "
@@ -880,7 +929,9 @@ def bazaar_extension(input_schema: dict, output_schema: dict,
                     "type": "object",
                     "properties": {
                         "type": {"type": "string"},
-                        "example": output_schema,
+                        # A: meta-schema does not repeat output schema;
+                        # it remains in info.output.schema.
+                        "example": {"type": "object"},
                         "schema": {"type": "object"},
                     },
                     "required": ["type"],

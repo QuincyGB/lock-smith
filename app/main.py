@@ -202,7 +202,10 @@ def _route_config(path: str, price: str, description: str, extension: dict) -> R
         extensions={
             "bazaar": extension,
             "fleet-pass": fleet_pass_extension(
-                int(round(float(price.lstrip("$")) * 1_000_000)), price
+                int(round(float(price.lstrip("$")) * 1_000_000)), price,
+                # B only where the header budget needs it (spec 2026-12-12)
+                compact=path in {"/v1/approval-check", "/v1/approval-watch",
+                                 "/v1/audit"},
             ),
         },
     )
