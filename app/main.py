@@ -35,6 +35,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
+from app.public_surfaces import etag_json, install_public_surfaces
 from pydantic import BaseModel, Field
 from x402.http import FacilitatorConfig, HTTPFacilitatorClient, PaymentOption, RouteConfig
 from x402.http.middleware import fastapi_payment_middleware
@@ -240,6 +241,7 @@ routes = {
 
 # --- app ---------------------------------------------------------------------
 app = FastAPI(title="lock-smith", version="1.0.0")
+install_public_surfaces(app, settings)
 
 # Public contact for the OpenAPI info block. x402scan / tryponcho read
 # info.contact.email for merchant pages and owner contact. Per the W8
@@ -839,8 +841,9 @@ async def quote():
 
 
 @app.get("/.well-known/x402")
+@app.get("/.well-known/x402.json", include_in_schema=False)
 async def well_known(request: Request):
-    return JSONResponse(x402_manifest(settings, settings.canonical_base_url))
+    return etag_json(x402_manifest(settings, settings.canonical_base_url), request)
 
 
 @app.get("/.well-known/402index-verify.txt", response_class=PlainTextResponse)
