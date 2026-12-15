@@ -697,7 +697,7 @@ keys: <em>payment is the authentication.</em></p>
 </table>
 
 <h2>How to call it</h2>
-<pre>curl -X POST https://lock-smith-production.up.railway.app/v1/audit \\
+<pre>curl -X POST https://lock-smith.verdictrow.com/v1/audit \\
   -H 'content-type: application/json' \\
   -d '{"endpoint_url":"https://your-service.example.com/v1/route"}'</pre>
 <p>Unpaid calls return an HTTP 402 x402 challenge. Pay with any x402 v2

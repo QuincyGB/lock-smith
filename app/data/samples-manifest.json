@@ -25,7 +25,7 @@
       "route": "/v1/audit",
       "slug": "audit",
       "source": "schema-example",
-      "target": "https://token-verdict-production.up.railway.app/v1/verdict",
+      "target": "https://token-verdict.verdictrow.com/v1/verdict",
       "recorded_at": null,
       "pulled_from": "app/discovery.py output example for this route (schema-validated)"
     },

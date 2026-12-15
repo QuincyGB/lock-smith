@@ -8,7 +8,7 @@
       "status": "pass"
     },
     {
-      "detail": "Challenge terms are complete and consistent: exact on eip155:8453, amount 20000 units ($0.02), payTo 0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F.",
+      "detail": "Challenge terms are complete and consistent: exact on eip155:8453, amount 20000 units ($0.02), payTo 0xb33552AD6a8Db13Da464674C40b90A82f80C79D5.",
       "id": "challenge_sanity",
       "name": "Challenge sanity",
       "status": "pass"
@@ -67,12 +67,12 @@
     "passed": 8,
     "worst_severity": null
   },
-  "target": "https://token-verdict-production.up.railway.app/v1/verdict",
+  "target": "https://token-verdict.verdictrow.com/v1/verdict",
   "terms_observed": {
     "amount_units": "20000",
     "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     "network": "eip155:8453",
-    "pay_to": "0x097f9685D1e0752bF8B02d61E5Ce9be7eA0FBA7F",
+    "pay_to": "0xb33552AD6a8Db13Da464674C40b90A82f80C79D5",
     "price": "$0.02"
   },
   "verdict": "SECURE"

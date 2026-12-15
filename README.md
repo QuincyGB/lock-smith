@@ -12,7 +12,7 @@ concrete fix note for every finding.
 - **Route:** `POST /v1/audit` — **$0.10 flat** (USDC on Base, x402 v2 exact scheme)
 - **Input:** `{"endpoint_url": "https://your-service.example.com/v1/route"}`
 - **Pay to:** `0xb33552AD6a8Db13Da464674C40b90A82f80C79D5`
-- **Live:** https://lock-smith-production.up.railway.app
+- **Live:** https://lock-smith.verdictrow.com
 
 No accounts, no API keys: payment is the authentication. LockSmith
 never pays the target — every probe is an unpaid request, so an audit
@@ -96,14 +96,14 @@ payTo (`0xb33552AD6a8Db13Da464674C40b90A82f80C79D5`), contact
 patrol@verdictrow.com (Ren, Verdict Row Patrol).
 
 - **Inspector Quickstart Pack** (hosted on StallRow):
-  [curl](https://stall-row-production.up.railway.app/quickstart/curl) ·
-  [Python](https://stall-row-production.up.railway.app/quickstart/python) ·
-  [TypeScript](https://stall-row-production.up.railway.app/quickstart/typescript)
-- **Fleet tools index:** https://stall-row-production.up.railway.app/tools
-  (machine-readable: https://stall-row-production.up.railway.app/tools.json)
+  [curl](https://stall-row.verdictrow.com/quickstart/curl) ·
+  [Python](https://stall-row.verdictrow.com/quickstart/python) ·
+  [TypeScript](https://stall-row.verdictrow.com/quickstart/typescript)
+- **Fleet tools index:** https://stall-row.verdictrow.com/tools
+  (machine-readable: https://stall-row.verdictrow.com/tools.json)
 - **This stall's MCP server:** [lock-smith-mcp](https://github.com/QuincyGB/lock-smith-mcp) —
   manifest (server.json):
   https://github.com/QuincyGB/lock-smith-mcp/blob/main/server.json (stdio)
-- **Discovery bundle (fleet):** https://lock-smith-production.up.railway.app/.well-known/verdict-row.json
-- **A2A agent card:** https://lock-smith-production.up.railway.app/.well-known/a2a-agent-card.json
-- **Full agent docs:** https://lock-smith-production.up.railway.app/llms-full.txt (index: https://lock-smith-production.up.railway.app/llms.txt)
+- **Discovery bundle (fleet):** https://lock-smith.verdictrow.com/.well-known/verdict-row.json
+- **A2A agent card:** https://lock-smith.verdictrow.com/.well-known/a2a-agent-card.json
+- **Full agent docs:** https://lock-smith.verdictrow.com/llms-full.txt (index: https://lock-smith.verdictrow.com/llms.txt)

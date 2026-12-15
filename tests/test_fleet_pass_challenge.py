@@ -50,7 +50,7 @@ def test_all_challenges_carry_fleet_pass_math():
             # B compact challenge-only (2026-12-14 header budget)
             assert info == {
                 "product": "Fleet Pass",
-                "buy": "POST https://stall-row-production.up.railway.app/v1/fleet-pass",
+                "buy": "POST https://stall-row.verdictrow.com/v1/fleet-pass",
                 "pass_price_usd": "5.00",
                 "header": "x-fleet-pass",
             }, path

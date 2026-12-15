@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 # app/config.py PRICE_UNITS (100_000 units = $0.10, verified
 # 2026-11-22). The approval check's suggested follow-up.
 COUNTERPARTY_REPORT_PRICE_USD = 0.10
-STALLROW_BASE_URL = "https://stall-row-production.up.railway.app"
+STALLROW_BASE_URL = "https://stall-row.verdictrow.com"
 
 
 def canonical_input_hash(canonical_input: dict) -> str:
